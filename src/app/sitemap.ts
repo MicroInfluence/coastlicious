@@ -1,7 +1,7 @@
 import type { MetadataRoute } from "next";
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const baseUrl = (process.env.APP_URL || "https://coast.microinfluence.com.ng").replace(/\/+$/, "");
+  const baseUrl = (process.env.APP_URL || "https://coastlicious.com").replace(/\/+$/, "");
   const now = new Date();
   return [
     { url: `${baseUrl}/`, lastModified: now, changeFrequency: "daily", priority: 1 },

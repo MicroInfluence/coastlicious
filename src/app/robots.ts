@@ -1,7 +1,7 @@
 import type { MetadataRoute } from "next";
 
 export default function robots(): MetadataRoute.Robots {
-  const baseUrl = process.env.APP_URL || "https://coast.microinfluence.com.ng";
+  const baseUrl = process.env.APP_URL || "https://coastlicious.com";
   return {
     rules: [
       {
