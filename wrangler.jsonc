@@ -29,6 +29,7 @@
       "enabled": true
     }
   },
+  "keep_vars": true,
   "vars": {
     "APP_URL": "https://coastlicious.com"
   }
