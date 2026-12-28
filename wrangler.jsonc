@@ -20,13 +20,7 @@
     {
       "binding": "DB",
       "database_name": "coast-db",
-      "database_id": "local-coast-db"
-    }
-  ],
-  "r2_buckets": [
-    {
-      "binding": "MEDIA_BUCKET",
-      "bucket_name": "coast-media"
+      "database_id": "61fa300c-ac0f-419c-8fc3-2d20873b0cab"
     }
   ],
   "observability": {
@@ -34,8 +28,5 @@
     "traces": {
       "enabled": true
     }
-  },
-  "vars": {
-    "APP_URL": "http://localhost:3000"
   }
 }
