@@ -20,7 +20,7 @@ const sans = Plus_Jakarta_Sans({
   variable: "--font-sans",
 });
 
-const baseUrl = process.env.APP_URL || "http://localhost:3000";
+const baseUrl = process.env.APP_URL || "https://coast.microinfluence.com.ng";
 
 export const metadata: Metadata = {
   metadataBase: new URL(baseUrl),

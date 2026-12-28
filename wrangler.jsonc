@@ -28,5 +28,8 @@
     "traces": {
       "enabled": true
     }
+  },
+  "vars": {
+    "APP_URL": "https://coast.microinfluence.com.ng"
   }
 }
