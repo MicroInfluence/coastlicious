@@ -203,6 +203,8 @@ export function AdminDashboardClient({
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           whatsappPhone: settings.whatsapp_phone,
+          businessEmail: settings.business_email,
+          mapsUrl: settings.maps_url,
           instagramHandle: settings.instagram_handle,
           tiktokHandle: settings.tiktok_handle,
           bankName: settings.bank_name,
@@ -830,6 +832,30 @@ export function AdminDashboardClient({
                   value={settings.whatsapp_phone}
                   onChange={(e) =>
                     setSettings((s) => ({ ...s, whatsapp_phone: e.target.value }))
+                  }
+                  className="w-full rounded-xl border border-[#DFD3C0] bg-[#FAF7F2] px-3.5 py-2"
+                />
+              </label>
+              <label className="space-y-1">
+                <span className="font-medium text-[#4D3423]">Business Email</span>
+                <input
+                  type="email"
+                  required
+                  value={settings.business_email}
+                  onChange={(e) =>
+                    setSettings((s) => ({ ...s, business_email: e.target.value }))
+                  }
+                  className="w-full rounded-xl border border-[#DFD3C0] bg-[#FAF7F2] px-3.5 py-2"
+                />
+              </label>
+              <label className="space-y-1 sm:col-span-2">
+                <span className="font-medium text-[#4D3423]">Google Maps Link</span>
+                <input
+                  type="url"
+                  required
+                  value={settings.maps_url}
+                  onChange={(e) =>
+                    setSettings((s) => ({ ...s, maps_url: e.target.value }))
                   }
                   className="w-full rounded-xl border border-[#DFD3C0] bg-[#FAF7F2] px-3.5 py-2"
                 />

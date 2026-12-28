@@ -67,6 +67,10 @@ export async function GET(
       order.fulfillment_type === "pickup" || order.fulfillment_type === "in_shop"
         ? settings.pickup_address
         : null,
+    mapsUrl:
+      order.fulfillment_type === "pickup" || order.fulfillment_type === "in_shop"
+        ? settings.maps_url
+        : null,
     whatsappPhone: settings.whatsapp_phone,
   });
 }

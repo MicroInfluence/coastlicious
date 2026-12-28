@@ -73,6 +73,8 @@ CREATE TABLE IF NOT EXISTS store_settings (
   business_name TEXT NOT NULL,
   tagline TEXT NOT NULL,
   whatsapp_phone TEXT NOT NULL,
+  business_email TEXT NOT NULL DEFAULT 'coastmjay@gmail.com',
+  maps_url TEXT NOT NULL DEFAULT 'https://maps.app.goo.gl/q6muov4yuPHrGq679',
   instagram_handle TEXT NOT NULL,
   tiktok_handle TEXT NOT NULL,
   bank_name TEXT NOT NULL,

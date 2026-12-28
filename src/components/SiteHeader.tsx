@@ -4,6 +4,8 @@ import React, { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
+  Mail,
+  MapPin,
   Menu,
   MessageCircle,
   Music2,
@@ -149,6 +151,22 @@ export function SiteHeader({ settings }: { settings: StoreSettings }) {
               >
                 <Phone className="h-4 w-4 text-[#5C1E2B]" />
                 <span>{settings.whatsapp_phone}</span>
+              </a>
+              <a
+                href={`mailto:${settings.business_email}`}
+                className="flex items-center gap-3 rounded-xl bg-white px-3.5 py-2.5 text-sm text-[#4D3423] border border-[#EDE5D8] hover:border-[#5C1E2B]"
+              >
+                <Mail className="h-4 w-4 text-[#5C1E2B]" />
+                <span className="truncate">{settings.business_email}</span>
+              </a>
+              <a
+                href={settings.maps_url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex items-center gap-3 rounded-xl bg-white px-3.5 py-2.5 text-sm text-[#4D3423] border border-[#EDE5D8] hover:border-[#5C1E2B]"
+              >
+                <MapPin className="h-4 w-4 text-[#5C1E2B]" />
+                <span>Directions (Google Maps)</span>
               </a>
               <a
                 href={whatsappHref}

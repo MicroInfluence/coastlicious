@@ -19,6 +19,8 @@ export interface StoreSettings {
   business_name: string;
   tagline: string;
   whatsapp_phone: string;
+  business_email: string;
+  maps_url: string;
   instagram_handle: string;
   tiktok_handle: string;
   bank_name: string;
@@ -54,7 +56,7 @@ export const CATEGORY_META: Record<
     subtitle: "A little sunshine in a cup.",
   },
   juice: {
-    title: "The juice bar",
+    title: "Juice & Water",
     eyebrow: "SIP SOMETHING LOVELY",
     subtitle: "Fresh, simple and full of flavour.",
   },
@@ -87,7 +89,7 @@ export const SEED_MENU_ITEMS: MenuItem[] = [
     slug: "chicken-shawarma-double",
     name: "Chicken shawarma · double sausage",
     category: "shawarma",
-    portion_size: "Jumbo Wrap · 2 Sausages",
+    portion_size: "Double Wrap · 2 Sausages",
     description:
       "Loaded spiced grilled chicken wrap with double grilled sausages, garden slaw, and creamy garlic sauce.",
     price_ngn: 4000,
@@ -115,7 +117,7 @@ export const SEED_MENU_ITEMS: MenuItem[] = [
     slug: "beef-shawarma-double",
     name: "Beef shawarma · double sausage",
     category: "shawarma",
-    portion_size: "Jumbo Wrap · 2 Sausages",
+    portion_size: "Double Wrap · 2 Sausages",
     description:
       "Hearty seared beef strips paired with 2 grilled sausages, crisp slaw, and rich house sauce.",
     price_ngn: 4000,
@@ -123,6 +125,20 @@ export const SEED_MENU_ITEMS: MenuItem[] = [
     is_available: 1,
     is_featured: 0,
     sort_order: 40,
+  },
+  {
+    id: 11,
+    slug: "jumbo-shawarma",
+    name: "Jumbo shawarma",
+    category: "shawarma",
+    portion_size: "Jumbo Wrap · Chicken & Beef · 2 Sausages",
+    description:
+      "Our biggest loaded wrap stacked with spiced chicken and seared beef, double grilled sausages, crisp slaw, and creamy garlic sauce.",
+    price_ngn: 5000,
+    image_url: "/images/menu/jumbo-shawarma.jpg",
+    is_available: 1,
+    is_featured: 1,
+    sort_order: 45,
   },
   {
     id: 5,
@@ -195,6 +211,19 @@ export const SEED_MENU_ITEMS: MenuItem[] = [
     sort_order: 90,
   },
   {
+    id: 12,
+    slug: "bottled-water",
+    name: "Bottled water",
+    category: "juice",
+    portion_size: "500ml Bottle",
+    description: "Pure chilled table water, sealed fresh and served ice-cold.",
+    price_ngn: 300,
+    image_url: "/images/menu/bottled-water.jpg",
+    is_available: 1,
+    is_featured: 0,
+    sort_order: 95,
+  },
+  {
     id: 10,
     slug: "fresh-fruit-salad",
     name: "Fresh fruit salad",
@@ -215,6 +244,8 @@ export const SEED_STORE_SETTINGS: StoreSettings = {
   business_name: "COAST",
   tagline: "Good food. Good moods. Good moments.",
   whatsapp_phone: "08142589822",
+  business_email: "coastmjay@gmail.com",
+  maps_url: "https://maps.app.goo.gl/q6muov4yuPHrGq679",
   instagram_handle: "@coastlicious.v",
   tiktok_handle: "@coastmj",
   bank_name: "Moniepoint Microfinance Bank",
@@ -222,7 +253,7 @@ export const SEED_STORE_SETTINGS: StoreSettings = {
   bank_account_name: "Muhammad Jamiu Habibullah",
   delivery_fee_ngn: 1000,
   pickup_address: "COAST Counter (Pickup & In-Shop)",
-  opening_hours: "Daily · 4:00 PM - 10:00 PM",
+  opening_hours: "Daily · 3:00 PM - 11:00 PM",
 };
 
 export const COASTLINE_POLL_META: Omit<PollQuestion, "option_a_count" | "option_b_count">[] = [

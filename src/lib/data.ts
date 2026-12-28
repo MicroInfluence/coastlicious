@@ -76,8 +76,14 @@ export async function getStoreSettings(): Promise<StoreSettings> {
   try {
     const row = await db
       .prepare("SELECT * FROM store_settings WHERE id = 1")
-      .first<StoreSettings>();
-    return row ?? SEED_STORE_SETTINGS;
+      .first<Partial<StoreSettings>>();
+    if (!row) return SEED_STORE_SETTINGS;
+    return {
+      ...SEED_STORE_SETTINGS,
+      ...row,
+      business_email: row.business_email || SEED_STORE_SETTINGS.business_email,
+      maps_url: row.maps_url || SEED_STORE_SETTINGS.maps_url,
+    };
   } catch {
     return SEED_STORE_SETTINGS;
   }

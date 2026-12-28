@@ -6,6 +6,7 @@ import {
   Check,
   CheckCircle2,
   Copy,
+  MapPin,
   RefreshCw,
   Upload,
 } from "lucide-react";
@@ -48,6 +49,7 @@ export interface PublicOrderState {
     accountName: string;
   } | null;
   pickupAddress: string | null;
+  mapsUrl: string | null;
   whatsappPhone: string;
 }
 
@@ -378,6 +380,17 @@ export function OrderTrackerClient({
                 ? "Delivering to your submitted address."
                 : order.pickupAddress ?? "COAST Counter (Pickup & In-Shop)"}
             </p>
+            {order.mapsUrl && (
+              <a
+                href={order.mapsUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#5C1E2B] underline underline-offset-4"
+              >
+                <MapPin className="h-3.5 w-3.5" />
+                <span>Open Directions on Google Maps</span>
+              </a>
+            )}
           </div>
 
           <p className="border-t border-[#EDE5D8] pt-4 text-xs text-[#786557]">

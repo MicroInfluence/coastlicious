@@ -3,10 +3,12 @@ import { z } from "zod";
 import { requireAdmin } from "@/lib/auth";
 import { getCloudflareEnv } from "@/lib/cloudflare";
 import { getStoreSettings } from "@/lib/data";
-import { cleanMultilineText, cleanText } from "@/lib/sanitize";
+import { cleanMultilineText, cleanText, sanitizeEmail, sanitizeSafeUrl } from "@/lib/sanitize";
 
 const SettingsSchema = z.object({
   whatsappPhone: z.string().min(7).max(30),
+  businessEmail: z.string().min(5).max(254),
+  mapsUrl: z.string().min(8).max(500),
   instagramHandle: z.string().min(2).max(120),
   tiktokHandle: z.string().min(2).max(120),
   bankName: z.string().min(2).max(120),
@@ -44,6 +46,15 @@ export async function PATCH(request: Request) {
     return NextResponse.json({ error: "Please check your store settings." }, { status: 400 });
   }
 
+  const email = sanitizeEmail(parsed.data.businessEmail);
+  const safeMapsUrl = sanitizeSafeUrl(parsed.data.mapsUrl);
+  if (!email || !safeMapsUrl || !safeMapsUrl.startsWith("https://")) {
+    return NextResponse.json(
+      { error: "Provide a valid business email and HTTPS Google Maps link." },
+      { status: 400 }
+    );
+  }
+
   const { db } = await getCloudflareEnv();
   if (!db) {
     return NextResponse.json({ error: "Database unavailable." }, { status: 503 });
@@ -55,13 +66,16 @@ export async function PATCH(request: Request) {
   await db
     .prepare(
       `UPDATE store_settings
-       SET whatsapp_phone = ?, instagram_handle = ?, tiktok_handle = ?,
+       SET whatsapp_phone = ?, business_email = ?, maps_url = ?,
+           instagram_handle = ?, tiktok_handle = ?,
            bank_name = ?, bank_account_number = ?, bank_account_name = ?,
            delivery_fee_ngn = ?, pickup_address = ?, opening_hours = ?, updated_at = ?
        WHERE id = 1`
     )
     .bind(
       cleanText(d.whatsappPhone, 30),
+      email,
+      safeMapsUrl,
       cleanText(d.instagramHandle, 120),
       cleanText(d.tiktokHandle, 120),
       cleanText(d.bankName, 120),

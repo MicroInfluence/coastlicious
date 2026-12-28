@@ -1,6 +1,6 @@
 import React from "react";
 import type { Metadata } from "next";
-import { Clock, MapPin, MessageCircle, Music2, Phone } from "lucide-react";
+import { Clock, ExternalLink, Mail, MapPin, MessageCircle, Music2, Phone } from "lucide-react";
 import { ContactForm } from "@/components/ContactForm";
 import { InstagramIcon } from "@/components/SocialIcons";
 import { getStoreSettings } from "@/lib/data";
@@ -44,6 +44,16 @@ export default async function ContactPage() {
             </a>
 
             <a
+              href={`mailto:${settings.business_email}`}
+              className="flex items-center gap-3 rounded-2xl border border-[#EDE5D8] bg-[#FAF7F2] p-3.5 hover:border-[#5C1E2B] transition"
+            >
+              <Mail className="h-4 w-4 text-[#5C1E2B]" />
+              <span className="text-sm font-semibold text-[#4D3423]">
+                Email: {settings.business_email}
+              </span>
+            </a>
+
+            <a
               href={instagramUrl}
               target="_blank"
               rel="noopener noreferrer"
@@ -81,10 +91,18 @@ export default async function ContactPage() {
           </div>
 
           <div className="rounded-3xl border border-[#EDE5D8] bg-white p-6 space-y-3 text-sm">
-            <div className="flex items-start gap-2.5">
+            <a
+              href={settings.maps_url}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="flex items-start gap-2.5 text-[#4D3423] hover:text-[#5C1E2B] transition"
+            >
               <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-[#5C1E2B]" />
-              <span className="text-[#4D3423]">{settings.pickup_address}</span>
-            </div>
+              <span className="flex-1 underline underline-offset-4">
+                {settings.pickup_address} (View on Google Maps)
+              </span>
+              <ExternalLink className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#786557]" />
+            </a>
             <div className="flex items-start gap-2.5">
               <Clock className="mt-0.5 h-4 w-4 shrink-0 text-[#5C1E2B]" />
               <span className="text-[#4D3423]">{settings.opening_hours}</span>

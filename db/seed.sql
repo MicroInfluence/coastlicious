@@ -19,7 +19,7 @@ INSERT OR IGNORE INTO menu_items (
     'chicken-shawarma-double',
     'Chicken shawarma · double sausage',
     'shawarma',
-    'Jumbo Wrap · 2 Sausages',
+    'Double Wrap · 2 Sausages',
     'Loaded spiced grilled chicken wrap with double grilled sausages, garden slaw, and creamy garlic sauce.',
     4000,
     '/images/menu/chicken-shawarma-double.jpg',
@@ -43,13 +43,25 @@ INSERT OR IGNORE INTO menu_items (
     'beef-shawarma-double',
     'Beef shawarma · double sausage',
     'shawarma',
-    'Jumbo Wrap · 2 Sausages',
+    'Double Wrap · 2 Sausages',
     'Hearty seared beef strips paired with 2 grilled sausages, crisp slaw, and rich house sauce.',
     4000,
     '/images/menu/beef-shawarma-double.jpg',
     1,
     0,
     40
+  ),
+  (
+    'jumbo-shawarma',
+    'Jumbo shawarma',
+    'shawarma',
+    'Jumbo Wrap · Chicken & Beef · 2 Sausages',
+    'Our biggest loaded wrap stacked with spiced chicken and seared beef, double grilled sausages, crisp slaw, and creamy garlic sauce.',
+    5000,
+    '/images/menu/jumbo-shawarma.jpg',
+    1,
+    1,
+    45
   ),
   (
     'watermelon-smoothie',
@@ -112,6 +124,18 @@ INSERT OR IGNORE INTO menu_items (
     90
   ),
   (
+    'bottled-water',
+    'Bottled water',
+    'juice',
+    '500ml Bottle',
+    'Pure chilled table water, sealed fresh and served ice-cold.',
+    300,
+    '/images/menu/bottled-water.jpg',
+    1,
+    0,
+    95
+  ),
+  (
     'fresh-fruit-salad',
     'Fresh fruit salad',
     'fruit_salad',
@@ -129,6 +153,8 @@ INSERT OR IGNORE INTO store_settings (
   business_name,
   tagline,
   whatsapp_phone,
+  business_email,
+  maps_url,
   instagram_handle,
   tiktok_handle,
   bank_name,
@@ -142,6 +168,8 @@ INSERT OR IGNORE INTO store_settings (
   'COAST',
   'Good food. Good moods. Good moments.',
   '08142589822',
+  'coastmjay@gmail.com',
+  'https://maps.app.goo.gl/q6muov4yuPHrGq679',
   '@coastlicious.v',
   '@coastmj',
   'Moniepoint Microfinance Bank',
@@ -149,7 +177,7 @@ INSERT OR IGNORE INTO store_settings (
   'Muhammad Jamiu Habibullah',
   1000,
   'COAST Counter (Pickup & In-Shop)',
-  'Daily · 4:00 PM - 10:00 PM'
+  'Daily · 3:00 PM - 11:00 PM'
 );
 
 INSERT OR IGNORE INTO poll_votes (question_key, option_a_count, option_b_count) VALUES
