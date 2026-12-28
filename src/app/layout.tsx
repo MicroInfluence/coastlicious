@@ -34,7 +34,7 @@ export const metadata: Metadata = {
   icons: {
     icon: [{ url: "/icon.svg", type: "image/svg+xml" }],
     shortcut: "/icon.svg",
-    apple: "/images/hero-coast.jpg",
+    apple: "/images/apple-touch-icon.png",
   },
   openGraph: {
     type: "website",
@@ -44,10 +44,10 @@ export const metadata: Metadata = {
       "Fresh shawarma, smoothies, cold-pressed juice, and fruit salad made to order. Guest checkout with live tracking code.",
     images: [
       {
-        url: "/images/hero-coast.jpg",
+        url: "/images/og-coast-logo.png",
         width: 1200,
-        height: 900,
-        alt: "COAST fresh shawarma, smoothies, and fruit salad spread",
+        height: 630,
+        alt: "COAST · A little escape, served fresh.",
       },
     ],
   },
@@ -56,7 +56,7 @@ export const metadata: Metadata = {
     title: "COAST · A little escape, served fresh.",
     description:
       "Fresh shawarma, smoothies, cold-pressed juice, and fruit salad made to order.",
-    images: ["/images/hero-coast.jpg"],
+    images: ["/images/og-coast-logo.png"],
   },
 };
 
