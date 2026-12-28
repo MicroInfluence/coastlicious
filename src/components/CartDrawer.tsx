@@ -1,9 +1,10 @@
 "use client";
 
-import React from "react";
+import React, { useEffect } from "react";
 import Link from "next/link";
 import { ArrowRight, Minus, Plus, ShoppingBag, Trash2, X } from "lucide-react";
 import { useCart } from "./CartContext";
+import { useBodyScrollLock } from "@/lib/use-body-scroll-lock";
 import { formatNgn } from "@/lib/format";
 import { MenuItem } from "@/lib/seed-data";
 
@@ -23,6 +24,19 @@ export function CartDrawer({ pairingSuggestions }: CartDrawerProps) {
     totalCount,
   } = useCart();
 
+  useBodyScrollLock(isDrawerOpen);
+
+  useEffect(() => {
+    if (!isDrawerOpen) return;
+    function onKeyDown(e: KeyboardEvent) {
+      if (e.key === "Escape") {
+        setDrawerOpen(false);
+      }
+    }
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [isDrawerOpen, setDrawerOpen]);
+
   if (!isDrawerOpen) return null;
 
   const hasDrink = items.some((i) => i.category === "smoothies" || i.category === "juice");
@@ -35,18 +49,18 @@ export function CartDrawer({ pairingSuggestions }: CartDrawerProps) {
   );
 
   return (
-    <div className="fixed inset-0 z-50 flex justify-end">
+    <div className="fixed inset-0 z-50 flex h-[100dvh] justify-end overscroll-none">
       <button
         type="button"
         aria-label="Close bag overlay"
         onClick={() => setDrawerOpen(false)}
-        className="fixed inset-0 bg-[#3B2A20]/45 backdrop-blur-[2px] transition-opacity"
+        className="fixed inset-0 touch-none bg-[#3B2A20]/45 backdrop-blur-[2px] transition-opacity"
       />
       <aside
         aria-label="Your COAST Order Bag"
-        className="relative z-10 flex h-full w-full max-w-md flex-col bg-[#FAF7F2] shadow-2xl border-l border-[#EDE5D8]"
+        className="relative z-10 flex h-full max-h-[100dvh] w-full max-w-md flex-col overflow-hidden bg-[#FAF7F2] shadow-2xl border-l border-[#EDE5D8]"
       >
-        <div className="flex items-center justify-between border-b border-[#EDE5D8] px-6 py-5 bg-white">
+        <div className="flex shrink-0 items-center justify-between border-b border-[#EDE5D8] px-6 py-5 bg-white">
           <div className="flex items-center gap-2.5">
             <ShoppingBag className="h-5 w-5 text-[#5C1E2B]" />
             <h2 className="font-serif-display text-2xl font-semibold text-[#4D3423]">
@@ -63,7 +77,10 @@ export function CartDrawer({ pairingSuggestions }: CartDrawerProps) {
           </button>
         </div>
 
-        <div className="flex-1 overflow-y-auto px-6 py-5 space-y-5">
+        <div
+          className="min-h-0 flex-1 overflow-y-auto overscroll-y-contain px-6 py-5 space-y-5"
+          style={{ WebkitOverflowScrolling: "touch" }}
+        >
           {items.length === 0 ? (
             <div className="rounded-2xl border border-dashed border-[#D8CBB8] bg-white p-8 text-center">
               <ShoppingBag className="mx-auto mb-3 h-8 w-8 text-[#786557]" />
@@ -184,7 +201,7 @@ export function CartDrawer({ pairingSuggestions }: CartDrawerProps) {
         </div>
 
         {items.length > 0 && (
-          <div className="border-t border-[#EDE5D8] bg-white px-6 py-5 space-y-4">
+          <div className="shrink-0 border-t border-[#EDE5D8] bg-white px-6 pt-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] space-y-4">
             <div className="flex items-center justify-between text-sm">
               <span className="text-[#786557]">Subtotal (before delivery)</span>
               <span className="text-lg font-semibold text-[#4D3423]">{formatNgn(subtotalNgn)}</span>
