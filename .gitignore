@@ -1,0 +1,9 @@
+node_modules/
+.next/
+.open-next/
+.wrangler/
+.env.local
+.env*.local
+tsconfig.tsbuildinfo
+cloudflare-env.d.ts
+worker-configuration.d.ts
