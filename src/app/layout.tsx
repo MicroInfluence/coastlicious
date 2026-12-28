@@ -32,9 +32,12 @@ export const metadata: Metadata = {
     "Order fresh shawarma, smoothies, cold-pressed juice, and fruit salad from COAST without creating an account. Track your order live with a personal tracking code.",
   manifest: "/manifest.webmanifest",
   icons: {
-    icon: [{ url: "/icon.svg", type: "image/svg+xml" }],
-    shortcut: "/icon.svg",
-    apple: "/images/apple-touch-icon.png",
+    icon: [
+      { url: "/favicon.ico", sizes: "any" },
+      { url: "/images/icon-192.png", type: "image/png", sizes: "192x192" },
+    ],
+    shortcut: "/favicon.ico",
+    apple: [{ url: "/images/apple-touch-icon.png", sizes: "180x180", type: "image/png" }],
   },
   openGraph: {
     type: "website",
@@ -44,7 +47,7 @@ export const metadata: Metadata = {
       "Fresh shawarma, smoothies, cold-pressed juice, and fruit salad made to order. Guest checkout with live tracking code.",
     images: [
       {
-        url: "/images/og-coast-logo.png",
+        url: "/images/og-coast-logo.png?v=2",
         width: 1200,
         height: 630,
         alt: "COAST · A little escape, served fresh.",
@@ -56,7 +59,7 @@ export const metadata: Metadata = {
     title: "COAST · A little escape, served fresh.",
     description:
       "Fresh shawarma, smoothies, cold-pressed juice, and fruit salad made to order.",
-    images: ["/images/og-coast-logo.png"],
+    images: ["/images/og-coast-logo.png?v=2"],
   },
 };
 

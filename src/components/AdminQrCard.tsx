@@ -62,46 +62,59 @@ export function AdminQrCard({ defaultMenuUrl }: { defaultMenuUrl: string }) {
     ctx.lineWidth = 10;
     ctx.strokeRect(48, 48, canvas.width - 96, canvas.height - 96);
 
-    // COAST title
-    ctx.fillStyle = "#4D3423";
+    function loadImage(src: string): Promise<HTMLImageElement> {
+      return new Promise((resolve, reject) => {
+        const img = new Image();
+        img.onload = () => resolve(img);
+        img.onerror = reject;
+        img.src = src;
+      });
+    }
+
+    try {
+      const logoImg = await loadImage("/images/coast-logo.png");
+      const logoH = 210;
+      const logoW = Math.round((logoImg.width / logoImg.height) * logoH);
+      ctx.drawImage(logoImg, Math.round((canvas.width - logoW) / 2), 82, logoW, logoH);
+    } catch {
+      ctx.fillStyle = "#4D3423";
+      ctx.textAlign = "center";
+      ctx.font = "600 96px Georgia, serif";
+      ctx.fillText("COAST", 600, 210);
+    }
+
     ctx.textAlign = "center";
-    ctx.font = "600 96px Georgia, serif";
-    ctx.fillText("COAST", 600, 210);
-
     ctx.fillStyle = "#5C1E2B";
-    ctx.font = "italic 44px Georgia, serif";
-    ctx.fillText("A little escape, served fresh.", 600, 285);
+    ctx.font = "italic 42px Georgia, serif";
+    ctx.fillText("A little escape, served fresh.", 600, 345);
 
     ctx.fillStyle = "#4D3423";
-    ctx.font = "700 42px sans-serif";
-    ctx.fillText("SCAN TO VIEW MENU & ORDER", 600, 415);
+    ctx.font = "700 40px sans-serif";
+    ctx.fillText("SCAN TO VIEW MENU & ORDER", 600, 435);
 
     // White QR card container
     ctx.fillStyle = "#FFFFFF";
-    ctx.fillRect(220, 470, 760, 760);
+    ctx.fillRect(220, 485, 760, 760);
     ctx.strokeStyle = "#DFD3C0";
     ctx.lineWidth = 4;
-    ctx.strokeRect(220, 470, 760, 760);
+    ctx.strokeRect(220, 485, 760, 760);
 
-    const qrImg = new Image();
-    qrImg.onload = () => {
-      ctx.drawImage(qrImg, 260, 510, 680, 680);
+    const qrImg = await loadImage(cleanQr);
+    ctx.drawImage(qrImg, 260, 525, 680, 680);
 
-      ctx.fillStyle = "#5C1E2B";
-      ctx.font = "600 32px sans-serif";
-      ctx.fillText("No account needed · Order & Pay on your phone", 600, 1340);
+    ctx.fillStyle = "#5C1E2B";
+    ctx.font = "600 32px sans-serif";
+    ctx.fillText("No account needed · Order & Pay on your phone", 600, 1345);
 
-      ctx.fillStyle = "#786557";
-      ctx.font = "500 28px monospace";
-      ctx.fillText((targetUrl || defaultMenuUrl).replace(/^https?:\/\//, ""), 600, 1410);
+    ctx.fillStyle = "#786557";
+    ctx.font = "500 28px monospace";
+    ctx.fillText((targetUrl || defaultMenuUrl).replace(/^https?:\/\//, ""), 600, 1415);
 
-      const posterUrl = canvas.toDataURL("image/png");
-      const link = document.createElement("a");
-      link.href = posterUrl;
-      link.download = "coast-menu-poster.png";
-      link.click();
-    };
-    qrImg.src = cleanQr;
+    const posterUrl = canvas.toDataURL("image/png");
+    const link = document.createElement("a");
+    link.href = posterUrl;
+    link.download = "coast-menu-poster.png";
+    link.click();
   }
 
   return (

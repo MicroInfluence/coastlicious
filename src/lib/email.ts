@@ -201,6 +201,7 @@ export async function sendCustomerOrderPlacedEmail(
   const html = `
   <div style="font-family:Arial,sans-serif;background:#FAF7F2;padding:24px;color:#3B2A20;">
     <div style="max-width:560px;margin:0 auto;background:#FFFFFF;border:1px solid #DFD3C0;border-radius:16px;padding:24px;">
+      <img src="${escapeHtml(appUrl)}/images/coast-logo.png" alt="COAST" height="52" style="display:block;height:52px;width:auto;margin-bottom:14px;" />
       <p style="margin:0;font-size:12px;font-weight:700;letter-spacing:0.14em;color:#5C1E2B;text-transform:uppercase;">COAST Order Confirmation</p>
       <h1 style="margin:8px 0 6px;font-size:24px;color:#4D3423;">Thanks, ${escapeHtml(payload.customerName)}!</h1>
       <p style="margin:0 0 14px;font-size:14px;color:#786557;">
@@ -283,6 +284,7 @@ export async function sendCustomerOrderStatusEmail(
   const html = `
   <div style="font-family:Arial,sans-serif;background:#FAF7F2;padding:24px;color:#3B2A20;">
     <div style="max-width:560px;margin:0 auto;background:#FFFFFF;border:1px solid #DFD3C0;border-radius:16px;padding:24px;">
+      <img src="${escapeHtml(appUrl)}/images/coast-logo.png" alt="COAST" height="52" style="display:block;height:52px;width:auto;margin-bottom:14px;" />
       <p style="margin:0;font-size:12px;font-weight:700;letter-spacing:0.14em;color:#5C1E2B;text-transform:uppercase;">${escapeHtml(eyebrow)}</p>
       <h1 style="margin:8px 0 6px;font-size:24px;color:#4D3423;">${escapeHtml(heading)}</h1>
       <p style="margin:0 0 12px;font-size:14px;color:#786557;">
