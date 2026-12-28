@@ -11,7 +11,6 @@ import {
   Minus,
   Plus,
   ShoppingBag,
-  Sparkles,
   Store,
   Trash2,
 } from "lucide-react";
@@ -337,8 +336,7 @@ export function CheckoutClient({
 
           {!hasDrink && pairingDrinks.length > 0 && (
             <div className="rounded-2xl border border-[#DFD3C0] bg-[#FAF7F2] p-3.5 space-y-2">
-              <div className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.14em] text-[#5C1E2B]">
-                <Sparkles className="h-3.5 w-3.5" />
+              <div className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#5C1E2B]">
                 <span>Add a chilled drink?</span>
               </div>
               {pairingDrinks.slice(0, 2).map((drink) => (

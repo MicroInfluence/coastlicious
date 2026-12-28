@@ -54,11 +54,13 @@ export function AdminDashboardClient({
   const [newItem, setNewItem] = useState<{
     name: string;
     category: MenuCategory;
+    portionSize: string;
     priceNgn: string;
     description: string;
   }>({
     name: "",
     category: "shawarma",
+    portionSize: "",
     priceNgn: "3500",
     description: "",
   });
@@ -115,6 +117,7 @@ export function AdminDashboardClient({
         body: JSON.stringify({
           name: item.name,
           category: item.category,
+          portionSize: item.portion_size,
           description: item.description,
           priceNgn: Number(item.price_ngn),
           isAvailable: item.is_available === 1,
@@ -163,6 +166,7 @@ export function AdminDashboardClient({
       body: JSON.stringify({
         name: newItem.name,
         category: newItem.category,
+        portionSize: newItem.portionSize,
         priceNgn: Number.parseInt(newItem.priceNgn, 10) || 1500,
         description: newItem.description,
       }),
@@ -171,7 +175,13 @@ export function AdminDashboardClient({
       const data = (await res.json()) as { item?: MenuItem };
       if (data.item) {
         setMenuItems((prev) => [...prev, data.item!]);
-        setNewItem({ name: "", category: "shawarma", priceNgn: "3500", description: "" });
+        setNewItem({
+          name: "",
+          category: "shawarma",
+          portionSize: "",
+          priceNgn: "3500",
+          description: "",
+        });
       }
     }
   }
@@ -593,6 +603,19 @@ export function AdminDashboardClient({
                         className="w-28 rounded-xl border border-[#DFD3C0] bg-[#FAF7F2] px-3 py-1.5 text-xs font-semibold text-[#5C1E2B]"
                       />
                     </div>
+                    <input
+                      type="text"
+                      placeholder="Size / Portion (e.g. 500ml Cup)"
+                      value={item.portion_size}
+                      onChange={(e) =>
+                        setMenuItems((prev) =>
+                          prev.map((m) =>
+                            m.id === item.id ? { ...m, portion_size: e.target.value } : m
+                          )
+                        )
+                      }
+                      className="w-full rounded-xl border border-[#DFD3C0] bg-[#FAF7F2] px-3 py-1.5 text-xs text-[#786557]"
+                    />
                   </div>
                 </div>
 
@@ -694,7 +717,7 @@ export function AdminDashboardClient({
             <h2 className="font-serif-display text-2xl font-semibold text-[#4D3423]">
               Add New Menu Item
             </h2>
-            <div className="grid gap-3 sm:grid-cols-3">
+            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
               <input
                 type="text"
                 required
@@ -715,6 +738,13 @@ export function AdminDashboardClient({
                 <option value="juice">Juice Bar</option>
                 <option value="fruit_salad">Fruit Salad</option>
               </select>
+              <input
+                type="text"
+                placeholder="Size / Portion (e.g. 500ml Cup)"
+                value={newItem.portionSize}
+                onChange={(e) => setNewItem((p) => ({ ...p, portionSize: e.target.value }))}
+                className="rounded-xl border border-[#DFD3C0] bg-[#FAF7F2] px-3.5 py-2 text-sm"
+              />
               <input
                 type="number"
                 required

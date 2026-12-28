@@ -8,6 +8,7 @@ import { MenuItem } from "@/lib/seed-data";
 const UpdateMenuSchema = z.object({
   name: z.string().min(2).max(120).optional(),
   category: z.enum(["shawarma", "smoothies", "juice", "fruit_salad"]).optional(),
+  portionSize: z.string().max(80).optional(),
   description: z.string().min(4).max(500).optional(),
   priceNgn: z.number().int().min(100).max(500000).optional(),
   imageUrl: z.string().max(500).optional(),
@@ -59,6 +60,10 @@ export async function PATCH(
 
   const nextName = parsed.data.name ? cleanText(parsed.data.name, 120) : existing.name;
   const nextCategory = parsed.data.category ?? existing.category;
+  const nextPortionSize =
+    parsed.data.portionSize !== undefined
+      ? cleanText(parsed.data.portionSize, 80)
+      : existing.portion_size;
   const nextDescription = parsed.data.description
     ? cleanMultilineText(parsed.data.description, 500)
     : existing.description;
@@ -77,13 +82,14 @@ export async function PATCH(
   await db
     .prepare(
       `UPDATE menu_items
-       SET name = ?, category = ?, description = ?, price_ngn = ?, image_url = ?,
+       SET name = ?, category = ?, portion_size = ?, description = ?, price_ngn = ?, image_url = ?,
            is_available = ?, is_featured = ?, sort_order = ?, updated_at = ?
        WHERE id = ?`
     )
     .bind(
       nextName,
       nextCategory,
+      nextPortionSize,
       nextDescription,
       nextPrice,
       nextImageUrl,

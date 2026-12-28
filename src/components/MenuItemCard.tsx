@@ -12,7 +12,7 @@ export function MenuItemCard({ item }: { item: MenuItem }) {
   const available = item.is_available === 1;
 
   return (
-    <article className="group flex flex-col overflow-hidden rounded-3xl border border-[#EDE5D8] bg-white shadow-xs transition hover:border-[#DFD3C0] hover:shadow-md">
+    <article className="group flex flex-col overflow-hidden rounded-2xl border border-[#EDE5D8] bg-white shadow-xs transition hover:border-[#DFD3C0] hover:shadow-md">
       <div className="relative aspect-[4/3] w-full overflow-hidden bg-[#EDE5D8]">
         <img
           src={item.image_url}
@@ -20,52 +20,59 @@ export function MenuItemCard({ item }: { item: MenuItem }) {
           className="h-full w-full object-cover transition duration-500 group-hover:scale-[1.03]"
         />
         {!available && (
-          <span className="absolute inset-0 flex items-center justify-center bg-[#3B2A20]/55 text-xs font-semibold uppercase tracking-[0.2em] text-white">
-            Sold Out Today
+          <span className="absolute inset-0 flex items-center justify-center bg-[#3B2A20]/55 text-[11px] font-semibold uppercase tracking-[0.18em] text-white">
+            Sold Out
           </span>
         )}
       </div>
 
-      <div className="flex flex-1 flex-col justify-between p-5">
-        <div>
-          <div className="flex items-start justify-between gap-3">
-            <h3 className="font-serif-display text-2xl font-semibold leading-tight text-[#4D3423]">
+      <div className="flex flex-1 flex-col justify-between p-3 sm:p-4">
+        <div className="space-y-1">
+          <div className="flex items-start justify-between gap-2">
+            <h3 className="font-serif-display text-base sm:text-lg font-semibold leading-snug text-[#4D3423]">
               {item.name}
             </h3>
-            <span className="shrink-0 text-base font-semibold text-[#5C1E2B]">
+            <span className="shrink-0 text-xs sm:text-sm font-semibold text-[#5C1E2B]">
               {formatNgn(item.price_ngn)}
             </span>
           </div>
-          <p className="mt-2.5 text-sm leading-relaxed text-[#786557]">{item.description}</p>
+          {item.portion_size && (
+            <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[#5C1E2B]/85">
+              {item.portion_size}
+            </p>
+          )}
+          <p className="text-xs leading-relaxed text-[#786557] line-clamp-2">
+            {item.description}
+          </p>
         </div>
 
-        <div className="mt-5 pt-4 border-t border-[#FAF7F2]">
+        <div className="mt-3 pt-2.5 border-t border-[#FAF7F2]">
           {!available ? (
             <button
               type="button"
               disabled
-              className="w-full cursor-not-allowed rounded-full bg-[#EDE5D8] px-4 py-2.5 text-xs font-semibold uppercase tracking-[0.12em] text-[#786557]"
+              className="w-full cursor-not-allowed rounded-full bg-[#EDE5D8] px-3 py-1.5 text-[11px] font-semibold uppercase tracking-[0.12em] text-[#786557]"
             >
               Unavailable
             </button>
           ) : inBag ? (
-            <div className="flex items-center justify-between rounded-full border border-[#5C1E2B] bg-[#5C1E2B] px-3 py-1.5 text-white">
+            <div className="flex items-center justify-between rounded-full border border-[#5C1E2B] bg-[#5C1E2B] px-2 py-1 text-white">
               <button
                 type="button"
                 onClick={() => updateQuantity(item.id, inBag.quantity - 1)}
                 aria-label={`Remove one ${item.name}`}
-                className="rounded-full p-1.5 hover:bg-[#43131e] transition"
+                className="rounded-full p-1 hover:bg-[#43131e] transition"
               >
-                <Minus className="h-4 w-4" />
+                <Minus className="h-3.5 w-3.5" />
               </button>
-              <span className="text-sm font-semibold">{inBag.quantity} in bag</span>
+              <span className="text-xs font-semibold">{inBag.quantity} in bag</span>
               <button
                 type="button"
                 onClick={() => updateQuantity(item.id, inBag.quantity + 1)}
                 aria-label={`Add one more ${item.name}`}
-                className="rounded-full p-1.5 hover:bg-[#43131e] transition"
+                className="rounded-full p-1 hover:bg-[#43131e] transition"
               >
-                <Plus className="h-4 w-4" />
+                <Plus className="h-3.5 w-3.5" />
               </button>
             </div>
           ) : (
@@ -81,9 +88,9 @@ export function MenuItemCard({ item }: { item: MenuItem }) {
                   imageUrl: item.image_url,
                 })
               }
-              className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#4D3423] px-5 py-2.5 text-sm font-medium text-white hover:bg-[#5C1E2B] transition"
+              className="inline-flex w-full items-center justify-center gap-1.5 rounded-full bg-[#4D3423] px-3 py-2 text-xs font-medium text-white hover:bg-[#5C1E2B] transition"
             >
-              <ShoppingBag className="h-4 w-4" />
+              <ShoppingBag className="h-3.5 w-3.5" />
               <span>Add to Bag</span>
             </button>
           )}

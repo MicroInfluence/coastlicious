@@ -1,0 +1,16 @@
+{
+  "name": "COAST",
+  "short_name": "COAST",
+  "description": "A little escape, served fresh. Shawarma, smoothies, fresh juice, and fruit salad.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#FAF7F2",
+  "theme_color": "#5C1E2B",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}

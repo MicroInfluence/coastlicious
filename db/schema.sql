@@ -5,6 +5,7 @@ CREATE TABLE IF NOT EXISTS menu_items (
   slug TEXT NOT NULL UNIQUE,
   name TEXT NOT NULL,
   category TEXT NOT NULL CHECK (category IN ('shawarma', 'smoothies', 'juice', 'fruit_salad')),
+  portion_size TEXT NOT NULL DEFAULT '',
   description TEXT NOT NULL,
   price_ngn INTEGER NOT NULL CHECK (price_ngn > 0),
   image_url TEXT NOT NULL,

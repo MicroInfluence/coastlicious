@@ -2,7 +2,7 @@
 
 import React from "react";
 import Link from "next/link";
-import { ArrowRight, Minus, Plus, ShoppingBag, Sparkles, Trash2, X } from "lucide-react";
+import { ArrowRight, Minus, Plus, ShoppingBag, Trash2, X } from "lucide-react";
 import { useCart } from "./CartContext";
 import { formatNgn } from "@/lib/format";
 import { MenuItem } from "@/lib/seed-data";
@@ -140,8 +140,7 @@ export function CartDrawer({ pairingSuggestions }: CartDrawerProps) {
 
           {items.length > 0 && !hasDrink && suggestedDrinks.length > 0 && (
             <div className="rounded-2xl border border-[#DFD3C0] bg-[#EDE5D8]/55 p-4">
-              <div className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-[0.14em] text-[#5C1E2B]">
-                <Sparkles className="h-3.5 w-3.5" />
+              <div className="text-xs font-semibold uppercase tracking-[0.14em] text-[#5C1E2B]">
                 <span>The Little Pairing Guide</span>
               </div>
               <p className="mt-1 text-xs text-[#4D3423]">

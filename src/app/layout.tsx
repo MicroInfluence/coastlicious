@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Cormorant_Garamond, Plus_Jakarta_Sans } from "next/font/google";
 import "./globals.css";
 import { CartProvider } from "@/components/CartContext";
@@ -20,13 +20,50 @@ const sans = Plus_Jakarta_Sans({
   variable: "--font-sans",
 });
 
+const baseUrl = process.env.APP_URL || "http://localhost:3000";
+
 export const metadata: Metadata = {
+  metadataBase: new URL(baseUrl),
   title: {
     default: "COAST · A little escape, served fresh.",
     template: "%s · COAST",
   },
   description:
     "Order fresh shawarma, smoothies, cold-pressed juice, and fruit salad from COAST without creating an account. Track your order live with a personal tracking code.",
+  manifest: "/manifest.webmanifest",
+  icons: {
+    icon: [{ url: "/icon.svg", type: "image/svg+xml" }],
+    shortcut: "/icon.svg",
+    apple: "/images/hero-coast.jpg",
+  },
+  openGraph: {
+    type: "website",
+    siteName: "COAST",
+    title: "COAST · A little escape, served fresh.",
+    description:
+      "Fresh shawarma, smoothies, cold-pressed juice, and fruit salad made to order. Guest checkout with live tracking code.",
+    images: [
+      {
+        url: "/images/hero-coast.jpg",
+        width: 1200,
+        height: 900,
+        alt: "COAST fresh shawarma, smoothies, and fruit salad spread",
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "COAST · A little escape, served fresh.",
+    description:
+      "Fresh shawarma, smoothies, cold-pressed juice, and fruit salad made to order.",
+    images: ["/images/hero-coast.jpg"],
+  },
+};
+
+export const viewport: Viewport = {
+  themeColor: "#5C1E2B",
+  width: "device-width",
+  initialScale: 1,
 };
 
 export const dynamic = "force-dynamic";

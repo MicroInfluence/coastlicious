@@ -5,6 +5,7 @@ export interface MenuItem {
   slug: string;
   name: string;
   category: MenuCategory;
+  portion_size: string;
   description: string;
   price_ngn: number;
   image_url: string;
@@ -72,8 +73,9 @@ export const SEED_MENU_ITEMS: MenuItem[] = [
     slug: "chicken-shawarma-single",
     name: "Chicken shawarma · single sausage",
     category: "shawarma",
+    portion_size: "Regular Wrap · 1 Sausage",
     description:
-      "Spiced grilled chicken, crisp garden slaw, creamy garlic sauce, and one hearty grilled sausage wrapped in warm toasted flatbread.",
+      "Spiced grilled chicken, crisp cabbage and carrot slaw, garlic cream sauce, and 1 grilled sausage in toasted pita.",
     price_ngn: 3500,
     image_url: "/images/menu/chicken-shawarma-single.jpg",
     is_available: 1,
@@ -85,8 +87,9 @@ export const SEED_MENU_ITEMS: MenuItem[] = [
     slug: "chicken-shawarma-double",
     name: "Chicken shawarma · double sausage",
     category: "shawarma",
+    portion_size: "Jumbo Wrap · 2 Sausages",
     description:
-      "Our classic spiced chicken wrap loaded with double grilled sausages for extra hunger. Rich, saucy, and toasted golden.",
+      "Loaded spiced grilled chicken wrap with double grilled sausages, garden slaw, and creamy garlic sauce.",
     price_ngn: 4000,
     image_url: "/images/menu/chicken-shawarma-double.jpg",
     is_available: 1,
@@ -98,8 +101,9 @@ export const SEED_MENU_ITEMS: MenuItem[] = [
     slug: "beef-shawarma-single",
     name: "Beef shawarma · single sausage",
     category: "shawarma",
+    portion_size: "Regular Wrap · 1 Sausage",
     description:
-      "Tender seasoned beef strips, crunchy cabbage and carrots, house dressing, and a single grilled sausage folded into warm pita.",
+      "Seasoned seared beef strips, crunchy veggies, house dressing, and 1 grilled sausage in warm flatbread.",
     price_ngn: 3500,
     image_url: "/images/menu/beef-shawarma-single.jpg",
     is_available: 1,
@@ -111,8 +115,9 @@ export const SEED_MENU_ITEMS: MenuItem[] = [
     slug: "beef-shawarma-double",
     name: "Beef shawarma · double sausage",
     category: "shawarma",
+    portion_size: "Jumbo Wrap · 2 Sausages",
     description:
-      "Boldly seasoned grilled beef paired with two juicy sausages and creamy house sauce, wrapped up in something good.",
+      "Hearty seared beef strips paired with 2 grilled sausages, crisp slaw, and rich house sauce.",
     price_ngn: 4000,
     image_url: "/images/menu/beef-shawarma-double.jpg",
     is_available: 1,
@@ -124,8 +129,9 @@ export const SEED_MENU_ITEMS: MenuItem[] = [
     slug: "watermelon-smoothie",
     name: "Watermelon smoothie",
     category: "smoothies",
+    portion_size: "500ml Cup",
     description:
-      "Chilled ripe watermelon blended smooth and bright. A crisp, sun-soaked pour made to cool down a warm afternoon.",
+      "Thick chilled blend of ripe sweet watermelon poured fresh to order for a cool, hydrating sip.",
     price_ngn: 1500,
     image_url: "/images/menu/watermelon-smoothie.jpg",
     is_available: 1,
@@ -137,8 +143,9 @@ export const SEED_MENU_ITEMS: MenuItem[] = [
     slug: "pineapple-smoothie",
     name: "Pineapple smoothie",
     category: "smoothies",
+    portion_size: "500ml Cup",
     description:
-      "Sweet golden pineapple whipped velvety and cold. A little tropical sunshine in a cup.",
+      "Velvety cold-blended golden pineapple with natural tropical sweetness and smooth texture.",
     price_ngn: 1500,
     image_url: "/images/menu/pineapple-smoothie.jpg",
     is_available: 1,
@@ -150,8 +157,9 @@ export const SEED_MENU_ITEMS: MenuItem[] = [
     slug: "banana-smoothie",
     name: "Banana smoothie",
     category: "smoothies",
+    portion_size: "500ml Cup",
     description:
-      "Naturally sweet ripe bananas blended silky and comforting. Smooth enough for breakfast, lunch, or whenever.",
+      "Creamy ripe banana blended chilled and silky for a rich, naturally sweet treat.",
     price_ngn: 1500,
     image_url: "/images/menu/banana-smoothie.jpg",
     is_available: 1,
@@ -163,8 +171,9 @@ export const SEED_MENU_ITEMS: MenuItem[] = [
     slug: "pineapple-juice",
     name: "Pineapple juice",
     category: "juice",
+    portion_size: "350ml Bottle",
     description:
-      "Freshly pressed golden pineapple juice. Bright, tangy, and chilled with zero fuss.",
+      "100% freshly pressed golden pineapple juice, served ice-cold with bright citrusy finish.",
     price_ngn: 1200,
     image_url: "/images/menu/pineapple-juice.jpg",
     is_available: 1,
@@ -176,8 +185,9 @@ export const SEED_MENU_ITEMS: MenuItem[] = [
     slug: "watermelon-juice",
     name: "Watermelon juice",
     category: "juice",
+    portion_size: "350ml Bottle",
     description:
-      "Pure, freshly pressed watermelon juice served ice-cold. Clean, light, and effortlessly refreshing.",
+      "Pure cold-pressed ripe watermelon juice, light, crisp, and served chilled.",
     price_ngn: 1200,
     image_url: "/images/menu/watermelon-juice.jpg",
     is_available: 1,
@@ -189,8 +199,9 @@ export const SEED_MENU_ITEMS: MenuItem[] = [
     slug: "fresh-fruit-salad",
     name: "Fresh fruit salad",
     category: "fruit_salad",
+    portion_size: "500ml Bowl",
     description:
-      "A generous chilled medley of crisp watermelon, sweet pineapple, ripe banana, and seasonal orchard fruit. Freshness, one spoonful at a time.",
+      "Chilled bowl of fresh diced watermelon, sweet pineapple, banana slices, and seasonal fruit medley.",
     price_ngn: 2700,
     image_url: "/images/menu/fresh-fruit-salad.jpg",
     is_available: 1,
@@ -206,12 +217,12 @@ export const SEED_STORE_SETTINGS: StoreSettings = {
   whatsapp_phone: "08142589822",
   instagram_handle: "@coastlicious.v",
   tiktok_handle: "@coastmj",
-  bank_name: "Update Bank in Admin",
-  bank_account_number: "0000000000",
-  bank_account_name: "COAST Kitchen",
+  bank_name: "Moniepoint Microfinance Bank",
+  bank_account_number: "5371181038",
+  bank_account_name: "Muhammad Jamiu Habibullah",
   delivery_fee_ngn: 1000,
   pickup_address: "Pickup details shared upon confirmation via WhatsApp (08142589822)",
-  opening_hours: "Mon - Sun · 9:00 AM - 9:00 PM",
+  opening_hours: "Daily · 4:00 PM - 10:00 PM",
 };
 
 export const COASTLINE_POLL_META: Omit<PollQuestion, "option_a_count" | "option_b_count">[] = [

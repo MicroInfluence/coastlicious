@@ -9,6 +9,7 @@ import { MenuItem } from "@/lib/seed-data";
 const CreateMenuItemSchema = z.object({
   name: z.string().min(2).max(120),
   category: z.enum(["shawarma", "smoothies", "juice", "fruit_salad"]),
+  portionSize: z.string().max(80).optional(),
   description: z.string().min(4).max(500),
   priceNgn: z.number().int().min(100).max(500000),
   imageUrl: z.string().max(500).optional(),
@@ -50,6 +51,7 @@ export async function POST(request: Request) {
   }
 
   const name = cleanText(parsed.data.name, 120);
+  const portionSize = cleanText(parsed.data.portionSize ?? "", 80);
   const description = cleanMultilineText(parsed.data.description, 500);
   const safeImageUrl =
     sanitizeSafeUrl(parsed.data.imageUrl ?? "") ?? "/images/hero-coast.jpg";
@@ -61,14 +63,15 @@ export async function POST(request: Request) {
   const res = await db
     .prepare(
       `INSERT INTO menu_items (
-        slug, name, category, description, price_ngn, image_url,
+        slug, name, category, portion_size, description, price_ngn, image_url,
         is_available, is_featured, sort_order, created_at, updated_at
-      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
     )
     .bind(
       slug,
       name,
       parsed.data.category,
+      portionSize,
       description,
       parsed.data.priceNgn,
       safeImageUrl,

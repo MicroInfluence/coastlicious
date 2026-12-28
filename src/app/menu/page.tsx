@@ -19,17 +19,13 @@ export default async function MenuPage({
   const [{ category }, items] = await Promise.all([searchParams, getMenuItems(false)]);
 
   return (
-    <div className="coast-container py-12 space-y-8">
-      <div className="max-w-2xl space-y-2">
-        <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#5C1E2B]">
-          COAST MENU
-        </p>
-        <h1 className="font-serif-display text-5xl font-semibold text-[#4D3423]">
-          No complicated decisions. Just good things.
+    <div className="coast-container py-6 sm:py-8 space-y-5">
+      <div className="flex flex-col gap-1 sm:flex-row sm:items-baseline sm:justify-between">
+        <h1 className="font-serif-display text-4xl font-semibold text-[#4D3423]">
+          COAST Menu
         </h1>
-        <p className="text-sm text-[#786557] leading-relaxed">
-          Tap any dish to add it to your bag. Order as a guest in under a minute and track your
-          order live with your personal tracking code.
+        <p className="text-xs sm:text-sm text-[#786557]">
+          Tap any item to add to your bag. No account needed.
         </p>
       </div>
 
