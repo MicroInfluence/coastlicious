@@ -2,11 +2,21 @@ import React from "react";
 import type { Metadata } from "next";
 import { MenuCatalog } from "@/components/MenuCatalog";
 import { getMenuItems, getStoreSettings } from "@/lib/data";
+import { buildBreadcrumbJsonLd, buildMenuJsonLd, serializeJsonLd } from "@/lib/seo";
 
 export const metadata: Metadata = {
   title: "Menu",
   description:
-    "Explore COAST shawarma, smoothies, cold-pressed fresh juice, and fresh fruit salad.",
+    "Explore the full COAST menu: chicken, beef, and jumbo shawarma, chilled smoothies, cold-pressed juice, bottled water, and fresh fruit salad.",
+  alternates: {
+    canonical: "/menu",
+  },
+  openGraph: {
+    url: "/menu",
+    title: "COAST Menu · Shawarma, Smoothies, Juice & Fruit Salad",
+    description:
+      "Browse chicken, beef, and jumbo shawarma, smoothies, fresh juice, and fruit salad. Order online in seconds with live tracking.",
+  },
 };
 
 export const dynamic = "force-dynamic";
@@ -24,6 +34,18 @@ export default async function MenuPage({
 
   return (
     <div className="coast-container py-6 sm:py-8 space-y-5">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: serializeJsonLd([
+            buildMenuJsonLd(items),
+            buildBreadcrumbJsonLd([
+              { name: "Home", path: "/" },
+              { name: "Menu", path: "/menu" },
+            ]),
+          ]),
+        }}
+      />
       {settings.accepting_orders !== 1 && (
         <div
           role="status"

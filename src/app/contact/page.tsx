@@ -5,10 +5,21 @@ import { ContactForm } from "@/components/ContactForm";
 import { InstagramIcon } from "@/components/SocialIcons";
 import { getStoreSettings } from "@/lib/data";
 import { buildWhatsAppUrl, normalizeSocialUrl } from "@/lib/format";
+import { buildBreadcrumbJsonLd, serializeJsonLd } from "@/lib/seo";
 
 export const metadata: Metadata = {
-  title: "Contact",
-  description: "Reach COAST by phone, WhatsApp, Instagram, or TikTok.",
+  title: "Contact & Location",
+  description:
+    "Visit COAST Daily from 3:00 PM to 11:00 PM, view directions on Google Maps, or reach us via phone, email, WhatsApp, Instagram, and TikTok.",
+  alternates: {
+    canonical: "/contact",
+  },
+  openGraph: {
+    url: "/contact",
+    title: "Contact & Location · COAST",
+    description:
+      "Find COAST hours, Google Maps directions, phone, email, and social channels.",
+  },
 };
 
 export const dynamic = "force-dynamic";
@@ -21,6 +32,17 @@ export default async function ContactPage() {
 
   return (
     <div className="coast-container py-10 space-y-8">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: serializeJsonLd(
+            buildBreadcrumbJsonLd([
+              { name: "Home", path: "/" },
+              { name: "Contact", path: "/contact" },
+            ])
+          ),
+        }}
+      />
       <div className="max-w-xl space-y-1.5">
         <h1 className="font-serif-display text-4xl sm:text-5xl font-semibold text-[#4D3423]">
           Don&apos;t be a stranger.

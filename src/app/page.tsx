@@ -1,11 +1,22 @@
 import React from "react";
 import Link from "next/link";
+import type { Metadata } from "next";
 import { ArrowRight, CheckCircle2, Clock, Sparkles, UtensilsCrossed } from "lucide-react";
 import { CoastLogo } from "@/components/CoastLogo";
 import { MenuItemCard } from "@/components/MenuItemCard";
 import { getMenuItems, getStoreSettings } from "@/lib/data";
 import { formatNgn } from "@/lib/format";
 import { CATEGORY_META, CATEGORY_ORDER } from "@/lib/seed-data";
+import { buildRestaurantJsonLd, serializeJsonLd } from "@/lib/seo";
+
+export const metadata: Metadata = {
+  alternates: {
+    canonical: "/",
+  },
+  openGraph: {
+    url: "/",
+  },
+};
 
 export const dynamic = "force-dynamic";
 
@@ -20,6 +31,12 @@ export default async function HomePage() {
 
   return (
     <div>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: serializeJsonLd(buildRestaurantJsonLd(settings)),
+        }}
+      />
       {/* Hero */}
       <section className="border-b border-[#EDE5D8]">
         <div className="coast-container grid items-center gap-8 py-10 md:grid-cols-12 md:py-14">

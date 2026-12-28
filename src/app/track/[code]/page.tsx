@@ -10,6 +10,10 @@ import { TRACKING_CODE_RE } from "@/lib/sanitize";
 export const metadata: Metadata = {
   title: "Order Status",
   description: "Live COAST order tracking and payment receipt upload.",
+  robots: {
+    index: false,
+    follow: false,
+  },
 };
 
 export const dynamic = "force-dynamic";

@@ -4,10 +4,21 @@ import type { Metadata } from "next";
 import { ArrowRight } from "lucide-react";
 import { CoastlinePoll } from "@/components/CoastlinePoll";
 import { getPollResults } from "@/lib/data";
+import { buildBreadcrumbJsonLd, serializeJsonLd } from "@/lib/seo";
 
 export const metadata: Metadata = {
   title: "Our Story",
-  description: "Welcome to COAST: Good food. Good moods. Good moments.",
+  description:
+    "The story behind COAST: fresh shawarma, chilled smoothies, cold-pressed juice, and fruit salad made to order.",
+  alternates: {
+    canonical: "/about",
+  },
+  openGraph: {
+    url: "/about",
+    title: "Our Story · COAST",
+    description:
+      "Good food. Good moods. Good moments. Discover what makes COAST worth stopping for.",
+  },
 };
 
 export const dynamic = "force-dynamic";
@@ -17,6 +28,17 @@ export default async function AboutPage() {
 
   return (
     <div className="coast-container py-10 space-y-10">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: serializeJsonLd(
+            buildBreadcrumbJsonLd([
+              { name: "Home", path: "/" },
+              { name: "Our Story", path: "/about" },
+            ])
+          ),
+        }}
+      />
       <section className="grid gap-8 rounded-3xl border border-[#EDE5D8] bg-white p-7 md:grid-cols-12 md:p-10">
         <div className="md:col-span-7 space-y-4">
           <h1 className="font-serif-display text-4xl sm:text-5xl font-semibold text-[#4D3423]">

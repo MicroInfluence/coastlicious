@@ -6,6 +6,10 @@ import { getMenuItems, getStoreSettings } from "@/lib/data";
 export const metadata: Metadata = {
   title: "Checkout",
   description: "Complete your COAST order.",
+  robots: {
+    index: false,
+    follow: false,
+  },
 };
 
 export const dynamic = "force-dynamic";

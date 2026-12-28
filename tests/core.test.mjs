@@ -16,7 +16,13 @@ import {
 import { formatNgn, maskPhone } from "../src/lib/format.ts";
 import { verifySameOrigin } from "../src/lib/csrf.ts";
 import { calculatePromoDiscount, normalizePromoCode } from "../src/lib/promo.ts";
-import { SEED_MENU_ITEMS } from "../src/lib/seed-data.ts";
+import { SEED_MENU_ITEMS, SEED_STORE_SETTINGS } from "../src/lib/seed-data.ts";
+import {
+  buildBreadcrumbJsonLd,
+  buildMenuJsonLd,
+  buildRestaurantJsonLd,
+  serializeJsonLd,
+} from "../src/lib/seo.ts";
 
 test("sanitize helpers normalize Nigerian phones and block unsafe URLs", () => {
   assert.equal(normalizePhone("08142589822"), "+2348142589822");
@@ -137,4 +143,28 @@ test("verifySameOrigin accepts same-origin requests and blocks cross-origin CSRF
     },
   });
   assert.equal(verifySameOrigin(spoofedRefererReq), false);
+});
+
+test("seo helpers serialize XSS-safe JSON-LD and valid restaurant/menu schema", () => {
+  const escaped = serializeJsonLd({ name: "<script>alert(1)</script>" });
+  assert.equal(escaped.includes("<"), false);
+  assert.equal(escaped.includes("\\u003cscript>"), true);
+
+  const restaurantLd = buildRestaurantJsonLd(SEED_STORE_SETTINGS);
+  assert.equal(restaurantLd["@context"], "https://schema.org");
+  const graph = restaurantLd["@graph"];
+  assert.equal(Array.isArray(graph), true);
+  assert.equal(graph.length, 2);
+
+  const menuLd = buildMenuJsonLd(SEED_MENU_ITEMS);
+  assert.equal(menuLd["@type"], "Menu");
+  assert.equal(menuLd.hasMenuSection.length, 4);
+  assert.equal(menuLd.hasMenuSection[0].hasMenuItem[0].offers.priceCurrency, "NGN");
+
+  const crumbs = buildBreadcrumbJsonLd([
+    { name: "Home", path: "/" },
+    { name: "Menu", path: "/menu" },
+  ]);
+  assert.equal(crumbs["@type"], "BreadcrumbList");
+  assert.equal(crumbs.itemListElement.length, 2);
 });

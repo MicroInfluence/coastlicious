@@ -22,14 +22,47 @@ const sans = Plus_Jakarta_Sans({
 
 const baseUrl = process.env.APP_URL || "https://coastlicious.com";
 
+const googleVerification = process.env.GOOGLE_SITE_VERIFICATION?.trim();
+
 export const metadata: Metadata = {
   metadataBase: new URL(baseUrl),
   title: {
-    default: "COAST · A little escape, served fresh.",
+    default: "COAST · Fresh Shawarma, Smoothies, Juice & Fruit Salad",
     template: "%s · COAST",
   },
   description:
-    "Order fresh shawarma, smoothies, cold-pressed juice, and fruit salad from COAST without creating an account. Track your order live with a personal tracking code.",
+    "Order fresh shawarma, chilled smoothies, cold-pressed juice, and fruit salad from COAST. Fast delivery, pickup, or in-shop ordering with live order tracking.",
+  keywords: [
+    "COAST",
+    "Coastlicious",
+    "shawarma",
+    "jumbo shawarma",
+    "chicken shawarma",
+    "beef shawarma",
+    "smoothies",
+    "fresh juice",
+    "fruit salad",
+    "order shawarma online",
+    "food delivery",
+  ],
+  authors: [{ name: "COAST", url: baseUrl }],
+  creator: "COAST",
+  publisher: "COAST",
+  category: "food",
+  alternates: {
+    canonical: "/",
+  },
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      "max-image-preview": "large",
+      "max-snippet": -1,
+      "max-video-preview": -1,
+    },
+  },
   manifest: "/manifest.webmanifest",
   icons: {
     icon: [
@@ -41,10 +74,12 @@ export const metadata: Metadata = {
   },
   openGraph: {
     type: "website",
+    locale: "en_NG",
+    url: "/",
     siteName: "COAST",
-    title: "COAST · A little escape, served fresh.",
+    title: "COAST · Fresh Shawarma, Smoothies, Juice & Fruit Salad",
     description:
-      "Fresh shawarma, smoothies, cold-pressed juice, and fruit salad made to order. Guest checkout with live tracking code.",
+      "Order fresh shawarma, chilled smoothies, cold-pressed juice, and fruit salad from COAST. Fast delivery, pickup, or in-shop ordering with live order tracking.",
     images: [
       {
         url: "/images/og-coast-logo.png?v=2",
@@ -56,11 +91,12 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "COAST · A little escape, served fresh.",
+    title: "COAST · Fresh Shawarma, Smoothies, Juice & Fruit Salad",
     description:
       "Fresh shawarma, smoothies, cold-pressed juice, and fruit salad made to order.",
     images: ["/images/og-coast-logo.png?v=2"],
   },
+  ...(googleVerification ? { verification: { google: googleVerification } } : {}),
 };
 
 export const viewport: Viewport = {
