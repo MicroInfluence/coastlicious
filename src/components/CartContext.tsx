@@ -25,6 +25,7 @@ export interface RecentOrderEntry {
   totalNgn: number;
   fulfillmentType: "pickup" | "delivery" | "in_shop";
   createdAt: string;
+  items?: Array<{ menuItemId: number; quantity: number }>;
 }
 
 interface CartContextValue {

@@ -14,6 +14,7 @@ import {
   validateUploadedFileBytes,
 } from "../src/lib/media-validation.ts";
 import { formatNgn, maskPhone } from "../src/lib/format.ts";
+import { calculatePromoDiscount, normalizePromoCode } from "../src/lib/promo.ts";
 import { SEED_MENU_ITEMS } from "../src/lib/seed-data.ts";
 
 test("sanitize helpers normalize Nigerian phones and block unsafe URLs", () => {
@@ -69,4 +70,39 @@ test("format helpers and fruit salad price match COAST requirements", () => {
   const fruitSalad = SEED_MENU_ITEMS.find((i) => i.slug === "fresh-fruit-salad");
   assert.ok(fruitSalad);
   assert.equal(fruitSalad.price_ngn, 2700);
+});
+
+test("promo discount helpers validate rules and calculate discounts accurately", () => {
+  assert.equal(normalizePromoCode(" coast-10! "), "COAST-10");
+
+  const pctPromo = {
+    discount_type: "percent",
+    discount_value: 10,
+    min_order_ngn: 3000,
+    max_uses: 5,
+    used_count: 2,
+    is_active: 1,
+  };
+  assert.deepEqual(calculatePromoDiscount(pctPromo, 5000), {
+    ok: true,
+    discountNgn: 500,
+    label: "10% off",
+  });
+  assert.equal(calculatePromoDiscount(pctPromo, 2000).ok, false);
+  assert.equal(calculatePromoDiscount({ ...pctPromo, used_count: 5 }, 5000).ok, false);
+  assert.equal(calculatePromoDiscount({ ...pctPromo, is_active: 0 }, 5000).ok, false);
+
+  const fixedPromo = {
+    discount_type: "fixed",
+    discount_value: 1000,
+    min_order_ngn: 0,
+    max_uses: null,
+    used_count: 0,
+    is_active: 1,
+  };
+  assert.deepEqual(calculatePromoDiscount(fixedPromo, 700), {
+    ok: true,
+    discountNgn: 700,
+    label: "₦1,000 off",
+  });
 });

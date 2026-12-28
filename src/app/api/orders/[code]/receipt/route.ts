@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { getCloudflareEnv } from "@/lib/cloudflare";
-import { getOrderByTrackingCode } from "@/lib/data";
+import { getOrderByTrackingCode, getStoreSettings } from "@/lib/data";
+import { sendReceiptUploadedAlert } from "@/lib/email";
 import { storeMedia } from "@/lib/media-storage";
 import { generateMediaKey, validateUploadedFileBytes } from "@/lib/media-validation";
 import { checkRateLimit, getClientIp } from "@/lib/rate-limit";
@@ -79,6 +80,15 @@ export async function POST(
     )
     .bind(key, now, now, normalizedCode)
     .run();
+
+  const settings = await getStoreSettings();
+  await sendReceiptUploadedAlert({
+    trackingCode: normalizedCode,
+    customerName: order.customer_name,
+    totalNgn: order.total_ngn,
+    fulfillmentType: order.fulfillment_type,
+    fallbackAlertEmail: settings.business_email,
+  });
 
   return NextResponse.json({
     ok: true,

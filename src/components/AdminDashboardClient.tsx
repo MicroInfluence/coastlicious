@@ -1,21 +1,26 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import {
+  Bell,
+  BellOff,
   Check,
   ExternalLink,
   ImagePlus,
   LogOut,
   Plus,
+  Power,
   RefreshCw,
   Save,
   Search,
   Trash2,
+  Volume2,
 } from "lucide-react";
+import { AdminQrCard } from "./AdminQrCard";
 import { OrderRecord } from "@/lib/data";
 import { formatFulfillmentLabel, formatNgn, ORDER_STATUS_META, OrderStatus } from "@/lib/format";
-import { MenuCategory, MenuItem, StoreSettings } from "@/lib/seed-data";
+import { MenuCategory, MenuItem, PromoCodeRecord, StoreSettings } from "@/lib/seed-data";
 
 interface ContactMessageRow {
   id: number;
@@ -25,6 +30,32 @@ interface ContactMessageRow {
   created_at: string;
 }
 
+function playNotificationChime() {
+  try {
+    const AudioCtx = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
+    if (!AudioCtx) return;
+    const ctx = new AudioCtx();
+    const now = ctx.currentTime;
+
+    const notes = [587.33, 880]; // D5 -> A5 crisp chime
+    notes.forEach((freq, idx) => {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(freq, now + idx * 0.14);
+      gain.gain.setValueAtTime(0.001, now + idx * 0.14);
+      gain.gain.exponentialRampToValueAtTime(0.22, now + idx * 0.14 + 0.03);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.14 + 0.35);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now + idx * 0.14);
+      osc.stop(now + idx * 0.14 + 0.38);
+    });
+  } catch {
+    // Ignore audio context restrictions
+  }
+}
+
 export function AdminDashboardClient({
   adminName,
   adminEmail,
@@ -32,6 +63,8 @@ export function AdminDashboardClient({
   initialMenu,
   initialSettings,
   initialMessages,
+  initialPromos,
+  appUrl,
 }: {
   adminName: string;
   adminEmail: string;
@@ -39,14 +72,22 @@ export function AdminDashboardClient({
   initialMenu: MenuItem[];
   initialSettings: StoreSettings;
   initialMessages: ContactMessageRow[];
+  initialPromos: PromoCodeRecord[];
+  appUrl: string;
 }) {
   const router = useRouter();
-  const [activeTab, setActiveTab] = useState<"orders" | "menu" | "settings">("orders");
+  const [activeTab, setActiveTab] = useState<"orders" | "menu" | "promos" | "settings">("orders");
   const [orders, setOrders] = useState<OrderRecord[]>(initialOrders);
   const [orderFilter, setOrderFilter] = useState<string>("all");
   const [orderSearch, setOrderSearch] = useState("");
   const [declineNotes, setDeclineNotes] = useState<Record<string, string>>({});
   const [busyOrderCode, setBusyOrderCode] = useState<string | null>(null);
+
+  const [alertsEnabled, setAlertsEnabled] = useState(false);
+  const [liveAlertBanner, setLiveAlertBanner] = useState<string | null>(null);
+  const seenOrdersRef = useRef<Map<string, string | null>>(
+    new Map(initialOrders.map((o) => [o.tracking_code, o.receipt_uploaded_at]))
+  );
 
   const [menuItems, setMenuItems] = useState<MenuItem[]>(initialMenu);
   const [savingMenuId, setSavingMenuId] = useState<number | null>(null);
@@ -65,7 +106,24 @@ export function AdminDashboardClient({
     description: "",
   });
 
+  const [promos, setPromos] = useState<PromoCodeRecord[]>(initialPromos);
+  const [newPromo, setNewPromo] = useState<{
+    code: string;
+    discountType: "percent" | "fixed";
+    discountValue: string;
+    minOrderNgn: string;
+    maxUses: string;
+  }>({
+    code: "",
+    discountType: "percent",
+    discountValue: "10",
+    minOrderNgn: "0",
+    maxUses: "",
+  });
+  const [promoMsg, setPromoMsg] = useState("");
+
   const [settings, setSettings] = useState<StoreSettings>(initialSettings);
+  const [togglingStore, setTogglingStore] = useState(false);
   const [savingSettings, setSavingSettings] = useState(false);
   const [settingsMsg, setSettingsMsg] = useState("");
   const [messages] = useState<ContactMessageRow[]>(initialMessages);
@@ -75,11 +133,91 @@ export function AdminDashboardClient({
   const [pwMsg, setPwMsg] = useState("");
   const [pwError, setPwError] = useState("");
 
-  async function refreshOrders() {
-    const res = await fetch("/api/admin/orders", { cache: "no-store" });
-    if (res.ok) {
+  const fireAlert = useCallback((title: string, body: string) => {
+    setLiveAlertBanner(`${title}: ${body}`);
+    playNotificationChime();
+    if (typeof Notification !== "undefined" && Notification.permission === "granted") {
+      try {
+        new Notification(title, { body, icon: "/images/apple-touch-icon.png" });
+      } catch {
+        // Ignore browser notification failure
+      }
+    }
+  }, []);
+
+  const refreshOrders = useCallback(
+    async (notifyNew = false) => {
+      const res = await fetch("/api/admin/orders", { cache: "no-store" });
+      if (!res.ok) return;
       const data = (await res.json()) as { orders?: OrderRecord[] };
-      if (data.orders) setOrders(data.orders);
+      if (!data.orders) return;
+
+      if (notifyNew && alertsEnabled) {
+        for (const order of data.orders) {
+          const prevSeen = seenOrdersRef.current.get(order.tracking_code);
+          if (prevSeen === undefined) {
+            fireAlert(
+              `New COAST Order ${order.tracking_code}`,
+              `${formatNgn(order.total_ngn)} · ${formatFulfillmentLabel(order.fulfillment_type)} · ${order.customer_name}`
+            );
+            break;
+          } else if (prevSeen === null && order.receipt_uploaded_at !== null) {
+            fireAlert(
+              `Receipt Uploaded: ${order.tracking_code}`,
+              `${order.customer_name} uploaded a transfer receipt (${formatNgn(order.total_ngn)}).`
+            );
+            break;
+          }
+        }
+      }
+
+      seenOrdersRef.current = new Map(
+        data.orders.map((o) => [o.tracking_code, o.receipt_uploaded_at])
+      );
+      setOrders(data.orders);
+    },
+    [alertsEnabled, fireAlert]
+  );
+
+  useEffect(() => {
+    if (!alertsEnabled) return;
+    const id = window.setInterval(() => {
+      void refreshOrders(true);
+    }, 15000);
+    return () => window.clearInterval(id);
+  }, [alertsEnabled, refreshOrders]);
+
+  async function toggleBrowserAlerts() {
+    if (alertsEnabled) {
+      setAlertsEnabled(false);
+      return;
+    }
+    if (typeof Notification !== "undefined" && Notification.permission === "default") {
+      try {
+        await Notification.requestPermission();
+      } catch {
+        // Continue with in-page chime + banner
+      }
+    }
+    playNotificationChime();
+    setAlertsEnabled(true);
+  }
+
+  async function toggleAcceptingOrders() {
+    setTogglingStore(true);
+    try {
+      const nextState = settings.accepting_orders !== 1;
+      const res = await fetch("/api/admin/settings", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ acceptingOrders: nextState }),
+      });
+      if (res.ok) {
+        const data = (await res.json()) as { settings?: StoreSettings };
+        if (data.settings) setSettings(data.settings);
+      }
+    } finally {
+      setTogglingStore(false);
     }
   }
 
@@ -193,6 +331,50 @@ export function AdminDashboardClient({
     }
   }
 
+  async function createPromo(e: React.FormEvent) {
+    e.preventDefault();
+    setPromoMsg("");
+    const res = await fetch("/api/admin/promos", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        code: newPromo.code,
+        discountType: newPromo.discountType,
+        discountValue: Number.parseInt(newPromo.discountValue, 10) || 10,
+        minOrderNgn: Number.parseInt(newPromo.minOrderNgn, 10) || 0,
+        maxUses: newPromo.maxUses.trim() ? Number.parseInt(newPromo.maxUses, 10) : null,
+      }),
+    });
+    const data = (await res.json()) as { promo?: PromoCodeRecord; error?: string };
+    if (!res.ok || !data.promo) {
+      setPromoMsg(data.error ?? "Unable to create promo code.");
+      return;
+    }
+    setPromos((prev) => [data.promo!, ...prev]);
+    setNewPromo({ code: "", discountType: "percent", discountValue: "10", minOrderNgn: "0", maxUses: "" });
+  }
+
+  async function togglePromo(promo: PromoCodeRecord) {
+    const res = await fetch(`/api/admin/promos/${promo.id}`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ isActive: promo.is_active !== 1 }),
+    });
+    if (res.ok) {
+      const data = (await res.json()) as { promo?: PromoCodeRecord };
+      if (data.promo) {
+        setPromos((prev) => prev.map((p) => (p.id === promo.id ? data.promo! : p)));
+      }
+    }
+  }
+
+  async function deletePromo(id: number) {
+    const res = await fetch(`/api/admin/promos/${id}`, { method: "DELETE" });
+    if (res.ok) {
+      setPromos((prev) => prev.filter((p) => p.id !== id));
+    }
+  }
+
   async function saveStoreSettings(e: React.FormEvent) {
     e.preventDefault();
     setSavingSettings(true);
@@ -213,6 +395,8 @@ export function AdminDashboardClient({
           deliveryFeeNgn: Number(settings.delivery_fee_ngn),
           pickupAddress: settings.pickup_address,
           openingHours: settings.opening_hours,
+          acceptingOrders: settings.accepting_orders === 1,
+          closedMessage: settings.closed_message,
         }),
       });
       if (res.ok) {
@@ -263,9 +447,24 @@ export function AdminDashboardClient({
     );
   });
 
+  const isStoreOpen = settings.accepting_orders === 1;
+
   return (
-    <div className="coast-container py-10 space-y-8">
-      <div className="flex flex-col gap-4 rounded-3xl border border-[#DFD3C0] bg-white p-6 sm:flex-row sm:items-center sm:justify-between">
+    <div className="coast-container py-10 space-y-6">
+      {liveAlertBanner && (
+        <div className="flex items-center justify-between gap-4 rounded-2xl border border-[#BBDAC5] bg-[#E9F3EC] px-5 py-3.5 text-sm text-[#235C36]">
+          <span className="font-semibold">{liveAlertBanner}</span>
+          <button
+            type="button"
+            onClick={() => setLiveAlertBanner(null)}
+            className="text-xs font-semibold underline"
+          >
+            Dismiss
+          </button>
+        </div>
+      )}
+
+      <div className="flex flex-col gap-4 rounded-3xl border border-[#DFD3C0] bg-white p-6 lg:flex-row lg:items-center lg:justify-between">
         <div>
           <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#5C1E2B]">
             COAST Staff Portal · {adminEmail}
@@ -274,15 +473,55 @@ export function AdminDashboardClient({
             Welcome, {adminName}
           </h1>
         </div>
-        <div className="flex flex-wrap items-center gap-2.5">
+        <div className="flex flex-wrap items-center gap-2">
           <button
             type="button"
-            onClick={() => void refreshOrders()}
+            disabled={togglingStore}
+            onClick={() => void toggleAcceptingOrders()}
+            className={`inline-flex items-center gap-1.5 rounded-full border px-4 py-2 text-xs font-semibold transition ${
+              isStoreOpen
+                ? "border-[#BBDAC5] bg-[#E9F3EC] text-[#235C36] hover:opacity-90"
+                : "border-[#E7B5BC] bg-[#FCE8EA] text-[#8E2430] hover:opacity-90"
+            }`}
+          >
+            <Power className="h-3.5 w-3.5" />
+            <span>{isStoreOpen ? "Accepting Orders" : "Orders Paused"}</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => void toggleBrowserAlerts()}
+            className={`inline-flex items-center gap-1.5 rounded-full border px-4 py-2 text-xs font-semibold transition ${
+              alertsEnabled
+                ? "border-[#5C1E2B] bg-[#5C1E2B] text-white"
+                : "border-[#DFD3C0] bg-[#FAF7F2] text-[#4D3423] hover:border-[#5C1E2B]"
+            }`}
+          >
+            {alertsEnabled ? <Bell className="h-3.5 w-3.5" /> : <BellOff className="h-3.5 w-3.5" />}
+            <span>{alertsEnabled ? "Browser Alerts ON" : "Enable Browser Alerts"}</span>
+          </button>
+
+          {alertsEnabled && (
+            <button
+              type="button"
+              onClick={playNotificationChime}
+              title="Test chime sound"
+              className="inline-flex items-center gap-1 rounded-full border border-[#DFD3C0] bg-white px-3 py-2 text-xs font-semibold text-[#4D3423] hover:border-[#5C1E2B]"
+            >
+              <Volume2 className="h-3.5 w-3.5" />
+              <span>Test Chime</span>
+            </button>
+          )}
+
+          <button
+            type="button"
+            onClick={() => void refreshOrders(false)}
             className="inline-flex items-center gap-1.5 rounded-full border border-[#DFD3C0] bg-[#FAF7F2] px-4 py-2 text-xs font-semibold text-[#4D3423] hover:border-[#5C1E2B]"
           >
             <RefreshCw className="h-3.5 w-3.5" />
-            Refresh Orders
+            Refresh
           </button>
+
           <button
             type="button"
             onClick={() => void logout()}
@@ -300,6 +539,7 @@ export function AdminDashboardClient({
           [
             { key: "orders", label: `Orders (${orders.length})` },
             { key: "menu", label: `Menu & Photos (${menuItems.length})` },
+            { key: "promos", label: `Promos & QR (${promos.length})` },
             { key: "settings", label: `Settings & Inbox (${messages.length})` },
           ] as const
         ).map((tab) => (
@@ -366,7 +606,7 @@ export function AdminDashboardClient({
                   >
                     <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
                       <div>
-                        <div className="flex items-center gap-2.5">
+                        <div className="flex flex-wrap items-center gap-2">
                           <span className="font-mono text-lg font-bold text-[#4D3423]">
                             {order.tracking_code}
                           </span>
@@ -378,6 +618,11 @@ export function AdminDashboardClient({
                           <span className="rounded-full bg-[#FAF7F2] px-2.5 py-0.5 text-[11px] font-medium uppercase text-[#786557]">
                             {formatFulfillmentLabel(order.fulfillment_type)}
                           </span>
+                          {order.promo_code && order.discount_ngn > 0 && (
+                            <span className="rounded-full bg-[#E9F3EC] px-2.5 py-0.5 text-[11px] font-semibold text-[#235C36]">
+                              Promo: {order.promo_code} (-{formatNgn(order.discount_ngn)})
+                            </span>
+                          )}
                         </div>
                         <p className="mt-1 text-sm font-medium text-[#4D3423]">
                           {order.customer_name} · {order.customer_phone}
@@ -411,7 +656,7 @@ export function AdminDashboardClient({
                         {(order.items ?? []).map((item) => (
                           <li key={item.id} className="flex justify-between">
                             <span>
-                              {item.quantity}× {item.item_name}
+                              {item.quantity}x {item.item_name}
                             </span>
                             <span className="font-semibold">{formatNgn(item.line_total_ngn)}</span>
                           </li>
@@ -573,7 +818,7 @@ export function AdminDashboardClient({
                       >
                         <option value="shawarma">Shawarma</option>
                         <option value="smoothies">Smoothie Bar</option>
-                        <option value="juice">Juice Bar</option>
+                        <option value="juice">Juice &amp; Water</option>
                         <option value="fruit_salad">Fruit Salad</option>
                       </select>
                       <input
@@ -723,7 +968,7 @@ export function AdminDashboardClient({
               >
                 <option value="shawarma">Shawarma</option>
                 <option value="smoothies">Smoothie Bar</option>
-                <option value="juice">Juice Bar</option>
+                <option value="juice">Juice &amp; Water</option>
                 <option value="fruit_salad">Fruit Salad</option>
               </select>
               <input
@@ -759,6 +1004,156 @@ export function AdminDashboardClient({
               Add Item (Upload photo right after)
             </button>
           </form>
+        </div>
+      )}
+
+      {/* PROMOS & QR TAB */}
+      {activeTab === "promos" && (
+        <div className="grid gap-8 lg:grid-cols-12">
+          <div className="lg:col-span-7 space-y-6">
+            <form
+              onSubmit={createPromo}
+              className="rounded-3xl border border-[#EDE5D8] bg-white p-6 space-y-4"
+            >
+              <h2 className="font-serif-display text-3xl font-semibold text-[#4D3423]">
+                Create Promo Code
+              </h2>
+              <div className="grid gap-3 sm:grid-cols-2">
+                <label className="space-y-1 text-xs">
+                  <span className="font-medium text-[#4D3423]">Code *</span>
+                  <input
+                    type="text"
+                    required
+                    placeholder="e.g. COAST10"
+                    value={newPromo.code}
+                    onChange={(e) =>
+                      setNewPromo((p) => ({ ...p, code: e.target.value.toUpperCase() }))
+                    }
+                    className="w-full rounded-xl border border-[#DFD3C0] bg-[#FAF7F2] px-3.5 py-2 text-sm uppercase"
+                  />
+                </label>
+
+                <label className="space-y-1 text-xs">
+                  <span className="font-medium text-[#4D3423]">Type</span>
+                  <select
+                    value={newPromo.discountType}
+                    onChange={(e) =>
+                      setNewPromo((p) => ({
+                        ...p,
+                        discountType: e.target.value as "percent" | "fixed",
+                      }))
+                    }
+                    className="w-full rounded-xl border border-[#DFD3C0] bg-[#FAF7F2] px-3.5 py-2 text-sm"
+                  >
+                    <option value="percent">Percentage (% off)</option>
+                    <option value="fixed">Fixed Amount (NGN off)</option>
+                  </select>
+                </label>
+
+                <label className="space-y-1 text-xs">
+                  <span className="font-medium text-[#4D3423]">
+                    {newPromo.discountType === "percent" ? "Percent (1-90)" : "Amount (NGN)"}
+                  </span>
+                  <input
+                    type="number"
+                    required
+                    min={1}
+                    max={newPromo.discountType === "percent" ? 90 : 100000}
+                    value={newPromo.discountValue}
+                    onChange={(e) =>
+                      setNewPromo((p) => ({ ...p, discountValue: e.target.value }))
+                    }
+                    className="w-full rounded-xl border border-[#DFD3C0] bg-[#FAF7F2] px-3.5 py-2 text-sm"
+                  />
+                </label>
+
+                <label className="space-y-1 text-xs">
+                  <span className="font-medium text-[#4D3423]">Min Order (NGN)</span>
+                  <input
+                    type="number"
+                    min={0}
+                    value={newPromo.minOrderNgn}
+                    onChange={(e) =>
+                      setNewPromo((p) => ({ ...p, minOrderNgn: e.target.value }))
+                    }
+                    className="w-full rounded-xl border border-[#DFD3C0] bg-[#FAF7F2] px-3.5 py-2 text-sm"
+                  />
+                </label>
+
+                <label className="space-y-1 text-xs sm:col-span-2">
+                  <span className="font-medium text-[#4D3423]">Max Uses (optional)</span>
+                  <input
+                    type="number"
+                    min={1}
+                    placeholder="Leave blank for unlimited"
+                    value={newPromo.maxUses}
+                    onChange={(e) => setNewPromo((p) => ({ ...p, maxUses: e.target.value }))}
+                    className="w-full rounded-xl border border-[#DFD3C0] bg-[#FAF7F2] px-3.5 py-2 text-sm"
+                  />
+                </label>
+              </div>
+              {promoMsg && <p className="text-xs text-[#8E2430]">{promoMsg}</p>}
+              <button
+                type="submit"
+                className="inline-flex items-center gap-1.5 rounded-full bg-[#5C1E2B] px-5 py-2.5 text-xs font-semibold uppercase tracking-[0.12em] text-white"
+              >
+                <Plus className="h-4 w-4" />
+                Create Promo
+              </button>
+            </form>
+
+            <div className="rounded-3xl border border-[#EDE5D8] bg-white p-6 space-y-3">
+              <h3 className="font-serif-display text-2xl font-semibold text-[#4D3423]">
+                Active &amp; Saved Codes ({promos.length})
+              </h3>
+              {promos.length === 0 ? (
+                <p className="text-xs text-[#786557]">No promo codes created yet.</p>
+              ) : (
+                <ul className="divide-y divide-[#EDE5D8]">
+                  {promos.map((p) => (
+                    <li key={p.id} className="flex items-center justify-between gap-3 py-3 text-xs">
+                      <div>
+                        <p className="font-mono text-sm font-bold text-[#4D3423]">{p.code}</p>
+                        <p className="text-[#786557]">
+                          {p.discount_type === "percent"
+                            ? `${p.discount_value}% off`
+                            : `${formatNgn(p.discount_value)} off`}
+                          {p.min_order_ngn > 0 ? ` · Min ${formatNgn(p.min_order_ngn)}` : ""}
+                          {" · "}Used {p.used_count}
+                          {p.max_uses !== null ? `/${p.max_uses}` : ""}
+                        </p>
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <button
+                          type="button"
+                          onClick={() => void togglePromo(p)}
+                          className={`rounded-full px-3 py-1 font-semibold ${
+                            p.is_active === 1
+                              ? "bg-[#E9F3EC] text-[#235C36]"
+                              : "bg-[#F2ECE6] text-[#786557]"
+                          }`}
+                        >
+                          {p.is_active === 1 ? "Active" : "Paused"}
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => void deletePromo(p.id)}
+                          aria-label={`Delete ${p.code}`}
+                          className="rounded-full border border-[#E7B5BC] p-1.5 text-[#8E2430]"
+                        >
+                          <Trash2 className="h-3.5 w-3.5" />
+                        </button>
+                      </div>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
+          </div>
+
+          <div className="lg:col-span-5">
+            <AdminQrCard defaultMenuUrl={`${appUrl}/menu`} />
+          </div>
         </div>
       )}
 
@@ -837,7 +1232,7 @@ export function AdminDashboardClient({
                 />
               </label>
               <label className="space-y-1">
-                <span className="font-medium text-[#4D3423]">Business Email</span>
+                <span className="font-medium text-[#4D3423]">Business Email (Order Alerts)</span>
                 <input
                   type="email"
                   required
@@ -884,7 +1279,7 @@ export function AdminDashboardClient({
                   className="w-full rounded-xl border border-[#DFD3C0] bg-[#FAF7F2] px-3.5 py-2"
                 />
               </label>
-              <label className="space-y-1">
+              <label className="space-y-1 sm:col-span-2">
                 <span className="font-medium text-[#4D3423]">Opening Hours</span>
                 <input
                   type="text"
@@ -905,6 +1300,17 @@ export function AdminDashboardClient({
                 required
                 value={settings.pickup_address}
                 onChange={(e) => setSettings((s) => ({ ...s, pickup_address: e.target.value }))}
+                className="w-full rounded-xl border border-[#DFD3C0] bg-[#FAF7F2] px-3.5 py-2"
+              />
+            </label>
+
+            <label className="block space-y-1 text-sm">
+              <span className="font-medium text-[#4D3423]">Closed Notice Message</span>
+              <input
+                type="text"
+                maxLength={240}
+                value={settings.closed_message}
+                onChange={(e) => setSettings((s) => ({ ...s, closed_message: e.target.value }))}
                 className="w-full rounded-xl border border-[#DFD3C0] bg-[#FAF7F2] px-3.5 py-2"
               />
             </label>

@@ -29,6 +29,20 @@ export interface StoreSettings {
   delivery_fee_ngn: number;
   pickup_address: string;
   opening_hours: string;
+  accepting_orders: number;
+  closed_message: string;
+}
+
+export interface PromoCodeRecord {
+  id: number;
+  code: string;
+  discount_type: "percent" | "fixed";
+  discount_value: number;
+  min_order_ngn: number;
+  max_uses: number | null;
+  used_count: number;
+  is_active: number;
+  created_at: string;
 }
 
 export interface PollQuestion {
@@ -254,6 +268,8 @@ export const SEED_STORE_SETTINGS: StoreSettings = {
   delivery_fee_ngn: 1000,
   pickup_address: "COAST Counter (Pickup & In-Shop)",
   opening_hours: "Daily · 3:00 PM - 11:00 PM",
+  accepting_orders: 1,
+  closed_message: "We are currently closed for orders. Check back during opening hours.",
 };
 
 export const COASTLINE_POLL_META: Omit<PollQuestion, "option_a_count" | "option_b_count">[] = [

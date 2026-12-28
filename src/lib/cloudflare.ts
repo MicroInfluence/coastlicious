@@ -7,6 +7,9 @@ export interface CloudflareBindings {
   SESSION_SECRET?: string;
   ADMIN_EMAIL?: string;
   ADMIN_PASSWORD_HASH?: string;
+  RESEND_API_KEY?: string;
+  RESEND_FROM_EMAIL?: string;
+  ADMIN_ALERT_EMAIL?: string;
 }
 
 export interface CloudflareRuntime {

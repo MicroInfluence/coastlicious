@@ -2,6 +2,8 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { getCloudflareEnv } from "@/lib/cloudflare";
 import { getStoreSettings } from "@/lib/data";
+import { sendNewOrderAlert } from "@/lib/email";
+import { calculatePromoDiscount, normalizePromoCode } from "@/lib/promo";
 import { checkRateLimit, getClientIp } from "@/lib/rate-limit";
 import {
   cleanMultilineText,
@@ -10,7 +12,7 @@ import {
   normalizePhone,
   sanitizeEmail,
 } from "@/lib/sanitize";
-import { MenuItem } from "@/lib/seed-data";
+import { MenuItem, PromoCodeRecord } from "@/lib/seed-data";
 
 const CreateOrderSchema = z.object({
   customerName: z.string().min(2).max(120),
@@ -20,6 +22,7 @@ const CreateOrderSchema = z.object({
   deliveryAddress: z.string().max(400).optional().or(z.literal("")),
   deliveryNote: z.string().max(300).optional().or(z.literal("")),
   kitchenNote: z.string().max(300).optional().or(z.literal("")),
+  promoCode: z.string().max(40).optional().or(z.literal("")),
   items: z
     .array(
       z.object({
@@ -38,6 +41,14 @@ export async function POST(request: Request) {
     return NextResponse.json(
       { error: "Too many orders placed recently. Please wait a few minutes and try again." },
       { status: 429, headers: { "Retry-After": String(rate.retryAfterSeconds) } }
+    );
+  }
+
+  const settings = await getStoreSettings();
+  if (settings.accepting_orders !== 1) {
+    return NextResponse.json(
+      { error: settings.closed_message || "Orders are currently paused." },
+      { status: 403 }
     );
   }
 
@@ -98,7 +109,6 @@ export async function POST(request: Request) {
     );
   }
 
-  // Merge duplicate menuItemId lines safely
   const qtyByItemId = new Map<number, number>();
   for (const line of data.items) {
     const nextQty = (qtyByItemId.get(line.menuItemId) ?? 0) + line.quantity;
@@ -157,9 +167,30 @@ export async function POST(request: Request) {
     });
   }
 
-  const settings = await getStoreSettings();
+  let appliedPromoCode: string | null = null;
+  let appliedPromoId: number | null = null;
+  let discountNgn = 0;
+
+  const rawPromo = normalizePromoCode(data.promoCode ?? "");
+  if (rawPromo.length > 0) {
+    const promoRow = await db
+      .prepare("SELECT * FROM promo_codes WHERE upper(code) = ?")
+      .bind(rawPromo)
+      .first<PromoCodeRecord>();
+    if (!promoRow) {
+      return NextResponse.json({ error: "Promo code not found." }, { status: 400 });
+    }
+    const calc = calculatePromoDiscount(promoRow, subtotalNgn);
+    if (!calc.ok) {
+      return NextResponse.json({ error: calc.error }, { status: 400 });
+    }
+    appliedPromoCode = promoRow.code;
+    appliedPromoId = promoRow.id;
+    discountNgn = calc.discountNgn;
+  }
+
   const deliveryFeeNgn = data.fulfillmentType === "delivery" ? settings.delivery_fee_ngn : 0;
-  const totalNgn = subtotalNgn + deliveryFeeNgn;
+  const totalNgn = Math.max(0, subtotalNgn - discountNgn + deliveryFeeNgn);
 
   let trackingCode = "";
   let orderId = 0;
@@ -173,8 +204,9 @@ export async function POST(request: Request) {
           `INSERT INTO orders (
             tracking_code, customer_name, customer_phone, customer_email,
             fulfillment_type, delivery_address, delivery_note, kitchen_note,
-            subtotal_ngn, delivery_fee_ngn, total_ngn, status, created_at, updated_at
-          ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'pending_payment', ?, ?)`
+            subtotal_ngn, discount_ngn, promo_code, delivery_fee_ngn, total_ngn,
+            status, created_at, updated_at
+          ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'pending_payment', ?, ?)`
         )
         .bind(
           candidate,
@@ -186,6 +218,8 @@ export async function POST(request: Request) {
           deliveryNote,
           kitchenNote,
           subtotalNgn,
+          discountNgn,
+          appliedPromoCode,
           deliveryFeeNgn,
           totalNgn,
           now,
@@ -226,12 +260,39 @@ export async function POST(request: Request) {
       .run();
   }
 
+  if (appliedPromoId !== null) {
+    await db
+      .prepare(
+        "UPDATE promo_codes SET used_count = used_count + 1 WHERE id = ? AND (max_uses IS NULL OR used_count < max_uses)"
+      )
+      .bind(appliedPromoId)
+      .run();
+  }
+
+  await sendNewOrderAlert({
+    trackingCode,
+    customerName,
+    customerPhone,
+    fulfillmentType: data.fulfillmentType,
+    deliveryAddress,
+    kitchenNote,
+    items: resolvedLines,
+    subtotalNgn,
+    discountNgn,
+    promoCode: appliedPromoCode,
+    deliveryFeeNgn,
+    totalNgn,
+    fallbackAlertEmail: settings.business_email,
+  });
+
   return NextResponse.json(
     {
       trackingCode,
       status: "pending_payment",
       fulfillmentType: data.fulfillmentType,
       subtotalNgn,
+      discountNgn,
+      promoCode: appliedPromoCode,
       deliveryFeeNgn,
       totalNgn,
       items: resolvedLines,

@@ -3,15 +3,17 @@
 import React, { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ArrowRight, Clock, Search } from "lucide-react";
+import { ArrowRight, Clock, RotateCcw, Search } from "lucide-react";
 import { useCart } from "./CartContext";
 import { formatFulfillmentLabel, formatNgn } from "@/lib/format";
+import { MenuItem } from "@/lib/seed-data";
 
-export function TrackLookupClient() {
+export function TrackLookupClient({ menuItems }: { menuItems: MenuItem[] }) {
   const router = useRouter();
-  const { recentOrders } = useCart();
+  const { recentOrders, clearCart, addItem } = useCart();
   const [code, setCode] = useState("");
   const [error, setError] = useState("");
+  const [reorderingCode, setReorderingCode] = useState<string | null>(null);
 
   function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -22,6 +24,60 @@ export function TrackLookupClient() {
     }
     setError("");
     router.push(`/track/${cleaned}`);
+  }
+
+  async function handleOrderAgain(entry: (typeof recentOrders)[number]) {
+    setReorderingCode(entry.trackingCode);
+    setError("");
+    try {
+      const matchedItems: Array<{ menu: MenuItem; quantity: number }> = [];
+
+      if (entry.items && entry.items.length > 0) {
+        for (const saved of entry.items) {
+          const found = menuItems.find(
+            (m) => m.id === saved.menuItemId && m.is_available === 1
+          );
+          if (found) matchedItems.push({ menu: found, quantity: saved.quantity });
+        }
+      } else {
+        const res = await fetch(`/api/orders/${entry.trackingCode}`, { cache: "no-store" });
+        if (res.ok) {
+          const data = (await res.json()) as {
+            items?: Array<{ itemName: string; quantity: number }>;
+          };
+          for (const line of data.items ?? []) {
+            const found = menuItems.find(
+              (m) =>
+                m.name.toLowerCase() === line.itemName.toLowerCase() && m.is_available === 1
+            );
+            if (found) matchedItems.push({ menu: found, quantity: line.quantity });
+          }
+        }
+      }
+
+      if (matchedItems.length === 0) {
+        setError("None of those items are currently available. Pick fresh items from the menu.");
+        return;
+      }
+
+      clearCart();
+      for (const { menu, quantity } of matchedItems) {
+        addItem(
+          {
+            menuItemId: menu.id,
+            slug: menu.slug,
+            name: menu.name,
+            category: menu.category,
+            priceNgn: menu.price_ngn,
+            imageUrl: menu.image_url,
+          },
+          quantity
+        );
+      }
+      router.push("/checkout");
+    } finally {
+      setReorderingCode(null);
+    }
   }
 
   return (
@@ -70,24 +126,40 @@ export function TrackLookupClient() {
         ) : (
           <div className="divide-y divide-[#EDE5D8]">
             {recentOrders.map((entry) => (
-              <Link
+              <div
                 key={entry.trackingCode}
-                href={`/track/${entry.trackingCode}`}
-                className="flex items-center justify-between py-3 hover:text-[#5C1E2B] transition"
+                className="flex items-center justify-between gap-3 py-3"
               >
-                <div>
+                <Link
+                  href={`/track/${entry.trackingCode}`}
+                  className="min-w-0 flex-1 hover:text-[#5C1E2B] transition"
+                >
                   <p className="font-mono text-sm font-semibold text-[#4D3423]">
                     {entry.trackingCode}
                   </p>
                   <p className="text-xs text-[#786557]">
                     {formatFulfillmentLabel(entry.fulfillmentType)} · {formatNgn(entry.totalNgn)}
                   </p>
+                </Link>
+                <div className="flex items-center gap-2 shrink-0">
+                  <button
+                    type="button"
+                    disabled={reorderingCode === entry.trackingCode}
+                    onClick={() => void handleOrderAgain(entry)}
+                    className="inline-flex items-center gap-1 rounded-full border border-[#DFD3C0] bg-[#FAF7F2] px-3 py-1.5 text-xs font-semibold text-[#4D3423] hover:border-[#5C1E2B] hover:text-[#5C1E2B] transition"
+                  >
+                    <RotateCcw className="h-3 w-3" />
+                    <span>{reorderingCode === entry.trackingCode ? "Loading..." : "Order Again"}</span>
+                  </button>
+                  <Link
+                    href={`/track/${entry.trackingCode}`}
+                    className="inline-flex items-center gap-1 rounded-full bg-[#5C1E2B] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[#43131e] transition"
+                  >
+                    View
+                    <ArrowRight className="h-3 w-3" />
+                  </Link>
                 </div>
-                <span className="inline-flex items-center gap-1 text-xs font-semibold text-[#5C1E2B]">
-                  View
-                  <ArrowRight className="h-3.5 w-3.5" />
-                </span>
-              </Link>
+              </div>
             ))}
           </div>
         )}

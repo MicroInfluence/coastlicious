@@ -30,6 +30,8 @@ export interface PublicOrderState {
   customerFirstName: string;
   maskedPhone: string;
   subtotalNgn: number;
+  discountNgn: number;
+  promoCode: string | null;
   deliveryFeeNgn: number;
   totalNgn: number;
   hasReceipt: boolean;
@@ -359,6 +361,12 @@ export function OrderTrackerClient({
               <span>Subtotal</span>
               <span>{formatNgn(order.subtotalNgn)}</span>
             </div>
+            {order.discountNgn > 0 && (
+              <div className="flex justify-between text-[#235C36] font-medium">
+                <span>Promo{order.promoCode ? ` (${order.promoCode})` : ""}</span>
+                <span>-{formatNgn(order.discountNgn)}</span>
+              </div>
+            )}
             <div className="flex justify-between text-[#786557]">
               <span>{formatFulfillmentLabel(order.fulfillmentType)}</span>
               <span>{order.deliveryFeeNgn === 0 ? "Free" : formatNgn(order.deliveryFeeNgn)}</span>

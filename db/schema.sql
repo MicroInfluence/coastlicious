@@ -30,6 +30,8 @@ CREATE TABLE IF NOT EXISTS orders (
   delivery_note TEXT,
   kitchen_note TEXT,
   subtotal_ngn INTEGER NOT NULL,
+  discount_ngn INTEGER NOT NULL DEFAULT 0,
+  promo_code TEXT,
   delivery_fee_ngn INTEGER NOT NULL DEFAULT 0,
   total_ngn INTEGER NOT NULL,
   status TEXT NOT NULL DEFAULT 'pending_payment' CHECK (
@@ -83,7 +85,21 @@ CREATE TABLE IF NOT EXISTS store_settings (
   delivery_fee_ngn INTEGER NOT NULL DEFAULT 1000,
   pickup_address TEXT NOT NULL,
   opening_hours TEXT NOT NULL,
+  accepting_orders INTEGER NOT NULL DEFAULT 1,
+  closed_message TEXT NOT NULL DEFAULT 'We are currently closed for orders. Check back during opening hours.',
   updated_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
+CREATE TABLE IF NOT EXISTS promo_codes (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  code TEXT NOT NULL UNIQUE,
+  discount_type TEXT NOT NULL CHECK (discount_type IN ('percent', 'fixed')),
+  discount_value INTEGER NOT NULL CHECK (discount_value > 0),
+  min_order_ngn INTEGER NOT NULL DEFAULT 0,
+  max_uses INTEGER,
+  used_count INTEGER NOT NULL DEFAULT 0,
+  is_active INTEGER NOT NULL DEFAULT 1,
+  created_at TEXT NOT NULL DEFAULT (datetime('now'))
 );
 
 CREATE TABLE IF NOT EXISTS contact_messages (

@@ -37,11 +37,21 @@ export function CheckoutClient({
   const [deliveryAddress, setDeliveryAddress] = useState("");
   const [deliveryNote, setDeliveryNote] = useState("");
   const [kitchenNote, setKitchenNote] = useState("");
+  const [promoInput, setPromoInput] = useState("");
+  const [appliedPromo, setAppliedPromo] = useState<{
+    code: string;
+    discountNgn: number;
+    label: string;
+  } | null>(null);
+  const [promoError, setPromoError] = useState("");
+  const [applyingPromo, setApplyingPromo] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
 
+  const isStoreOpen = settings.accepting_orders === 1;
+  const discountNgn = appliedPromo ? Math.min(subtotalNgn, appliedPromo.discountNgn) : 0;
   const deliveryFeeNgn = fulfillmentType === "delivery" ? settings.delivery_fee_ngn : 0;
-  const totalNgn = subtotalNgn + deliveryFeeNgn;
+  const totalNgn = Math.max(0, subtotalNgn - discountNgn + deliveryFeeNgn);
 
   const hasDrink = items.some((i) => i.category === "smoothies" || i.category === "juice");
   const pairingDrinks = menuItems.filter(
@@ -50,9 +60,49 @@ export function CheckoutClient({
       !items.some((c) => c.menuItemId === m.id)
   );
 
+  async function applyPromo() {
+    setPromoError("");
+    const code = promoInput.trim().toUpperCase();
+    if (!code) return;
+    setApplyingPromo(true);
+    try {
+      const res = await fetch("/api/promo/validate", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ code, subtotalNgn }),
+      });
+      const data = (await res.json()) as {
+        ok?: boolean;
+        code?: string;
+        discountNgn?: number;
+        label?: string;
+        error?: string;
+      };
+      if (!res.ok || !data.ok || !data.code || data.discountNgn === undefined) {
+        setAppliedPromo(null);
+        setPromoError(data.error ?? "Invalid promo code.");
+        return;
+      }
+      setAppliedPromo({
+        code: data.code,
+        discountNgn: data.discountNgn,
+        label: data.label ?? "Applied",
+      });
+    } catch {
+      setPromoError("Could not verify promo code right now.");
+    } finally {
+      setApplyingPromo(false);
+    }
+  }
+
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     setError("");
+
+    if (!isStoreOpen) {
+      setError(settings.closed_message || "Orders are currently paused.");
+      return;
+    }
 
     if (items.length === 0) {
       setError("Your bag is empty. Add items from the menu first.");
@@ -72,6 +122,7 @@ export function CheckoutClient({
           deliveryAddress: fulfillmentType === "delivery" ? deliveryAddress : "",
           deliveryNote,
           kitchenNote,
+          promoCode: appliedPromo?.code ?? "",
           items: items.map((i) => ({ menuItemId: i.menuItemId, quantity: i.quantity })),
         }),
       });
@@ -93,6 +144,7 @@ export function CheckoutClient({
         totalNgn: payload.totalNgn ?? totalNgn,
         fulfillmentType: payload.fulfillmentType ?? fulfillmentType,
         createdAt: new Date().toISOString(),
+        items: items.map((i) => ({ menuItemId: i.menuItemId, quantity: i.quantity })),
       });
       clearCart();
       router.push(`/track/${payload.trackingCode}?new=1`);
@@ -122,7 +174,18 @@ export function CheckoutClient({
   }
 
   return (
-    <form onSubmit={handleSubmit} className="grid gap-6 lg:grid-cols-12">
+    <div className="space-y-5">
+      {!isStoreOpen && (
+        <div
+          role="status"
+          className="rounded-2xl border border-[#E7B5BC] bg-[#FCE8EA] px-5 py-3.5 text-sm text-[#8E2430]"
+        >
+          <span className="font-semibold">Orders Paused: </span>
+          {settings.closed_message} ({settings.opening_hours})
+        </div>
+      )}
+
+      <form onSubmit={handleSubmit} className="grid gap-6 lg:grid-cols-12">
       <div className="lg:col-span-7 space-y-5">
         <div className="rounded-3xl border border-[#EDE5D8] bg-white p-6 space-y-5">
           <h2 className="font-serif-display text-2xl sm:text-3xl font-semibold text-[#4D3423]">
@@ -360,10 +423,57 @@ export function CheckoutClient({
           )}
 
           <div className="space-y-2 border-t border-[#EDE5D8] pt-3.5 text-sm">
+            <div className="space-y-1.5 pb-2">
+              <div className="flex gap-2">
+                <input
+                  type="text"
+                  value={promoInput}
+                  onChange={(e) => setPromoInput(e.target.value.toUpperCase())}
+                  placeholder="Promo code"
+                  disabled={Boolean(appliedPromo)}
+                  className="flex-1 rounded-full border border-[#DFD3C0] bg-[#FAF7F2] px-3.5 py-1.5 text-xs uppercase text-[#4D3423] focus:border-[#5C1E2B] focus:outline-none disabled:opacity-60"
+                />
+                {appliedPromo ? (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setAppliedPromo(null);
+                      setPromoInput("");
+                      setPromoError("");
+                    }}
+                    className="rounded-full border border-[#DFD3C0] px-3.5 py-1.5 text-xs font-semibold text-[#8E2430]"
+                  >
+                    Remove
+                  </button>
+                ) : (
+                  <button
+                    type="button"
+                    disabled={applyingPromo || !promoInput.trim()}
+                    onClick={() => void applyPromo()}
+                    className="rounded-full bg-[#4D3423] px-4 py-1.5 text-xs font-semibold text-white hover:bg-[#5C1E2B] disabled:opacity-50"
+                  >
+                    {applyingPromo ? "..." : "Apply"}
+                  </button>
+                )}
+              </div>
+              {promoError && <p className="text-[11px] text-[#8E2430]">{promoError}</p>}
+              {appliedPromo && (
+                <p className="text-[11px] font-medium text-[#235C36]">
+                  {appliedPromo.code} applied ({appliedPromo.label})
+                </p>
+              )}
+            </div>
+
             <div className="flex justify-between text-[#786557]">
               <span>Subtotal</span>
               <span>{formatNgn(subtotalNgn)}</span>
             </div>
+            {discountNgn > 0 && appliedPromo && (
+              <div className="flex justify-between text-[#235C36] font-medium">
+                <span>Discount ({appliedPromo.code})</span>
+                <span>-{formatNgn(discountNgn)}</span>
+              </div>
+            )}
             <div className="flex justify-between text-[#786557]">
               <span>
                 {fulfillmentType === "delivery"
@@ -396,14 +506,19 @@ export function CheckoutClient({
 
           <button
             type="submit"
-            disabled={submitting}
+            disabled={submitting || !isStoreOpen}
             className="flex w-full items-center justify-center gap-2 rounded-full bg-[#5C1E2B] px-6 py-3.5 text-sm font-semibold text-white hover:bg-[#43131e] disabled:opacity-60 transition"
           >
-            {submitting ? "Placing Order..." : "Place Order & Pay"}
+            {!isStoreOpen
+              ? "Store Currently Closed"
+              : submitting
+                ? "Placing Order..."
+                : "Place Order & Pay"}
             <ArrowRight className="h-4 w-4" />
           </button>
         </div>
       </div>
     </form>
+    </div>
   );
 }

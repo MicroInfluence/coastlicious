@@ -30,6 +30,8 @@ export interface OrderRecord {
   delivery_note: string | null;
   kitchen_note: string | null;
   subtotal_ngn: number;
+  discount_ngn: number;
+  promo_code: string | null;
   delivery_fee_ngn: number;
   total_ngn: number;
   status: OrderStatus;
@@ -83,6 +85,8 @@ export async function getStoreSettings(): Promise<StoreSettings> {
       ...row,
       business_email: row.business_email || SEED_STORE_SETTINGS.business_email,
       maps_url: row.maps_url || SEED_STORE_SETTINGS.maps_url,
+      accepting_orders: row.accepting_orders ?? 1,
+      closed_message: row.closed_message || SEED_STORE_SETTINGS.closed_message,
     };
   } catch {
     return SEED_STORE_SETTINGS;

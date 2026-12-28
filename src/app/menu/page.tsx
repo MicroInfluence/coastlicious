@@ -1,7 +1,7 @@
 import React from "react";
 import type { Metadata } from "next";
 import { MenuCatalog } from "@/components/MenuCatalog";
-import { getMenuItems } from "@/lib/data";
+import { getMenuItems, getStoreSettings } from "@/lib/data";
 
 export const metadata: Metadata = {
   title: "Menu",
@@ -16,10 +16,24 @@ export default async function MenuPage({
 }: {
   searchParams: Promise<{ category?: string }>;
 }) {
-  const [{ category }, items] = await Promise.all([searchParams, getMenuItems(false)]);
+  const [{ category }, items, settings] = await Promise.all([
+    searchParams,
+    getMenuItems(false),
+    getStoreSettings(),
+  ]);
 
   return (
     <div className="coast-container py-6 sm:py-8 space-y-5">
+      {settings.accepting_orders !== 1 && (
+        <div
+          role="status"
+          className="rounded-2xl border border-[#E7B5BC] bg-[#FCE8EA] px-5 py-3.5 text-sm text-[#8E2430]"
+        >
+          <span className="font-semibold">Orders Paused: </span>
+          {settings.closed_message} ({settings.opening_hours})
+        </div>
+      )}
+
       <div className="flex flex-col gap-1 sm:flex-row sm:items-baseline sm:justify-between">
         <h1 className="font-serif-display text-4xl font-semibold text-[#4D3423]">
           COAST Menu

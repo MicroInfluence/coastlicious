@@ -43,6 +43,8 @@ export async function GET(
     customerFirstName: maskFirstName(order.customer_name),
     maskedPhone: maskPhone(order.customer_phone),
     subtotalNgn: order.subtotal_ngn,
+    discountNgn: order.discount_ngn ?? 0,
+    promoCode: order.promo_code ?? null,
     deliveryFeeNgn: order.delivery_fee_ngn,
     totalNgn: order.total_ngn,
     hasReceipt: Boolean(order.receipt_key),
