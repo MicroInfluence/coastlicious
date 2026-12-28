@@ -53,7 +53,7 @@ function timingSafeEqualStr(a: string, b: string): boolean {
 
 export async function createAdminToken(email: string, name: string): Promise<string> {
   const secret = await getEnvVar("SESSION_SECRET");
-  if (!secret || secret.length < 16) {
+  if (!secret || secret.length < 32) {
     throw new Error("SESSION_SECRET is not configured.");
   }
   const payload: AdminSession = {
@@ -68,7 +68,7 @@ export async function createAdminToken(email: string, name: string): Promise<str
 
 export async function verifyAdminToken(token: string): Promise<AdminSession | null> {
   const secret = await getEnvVar("SESSION_SECRET");
-  if (!secret || secret.length < 16) return null;
+  if (!secret || secret.length < 32) return null;
   const parts = token.split(".");
   if (parts.length !== 2) return null;
   const [payloadB64, sig] = parts;

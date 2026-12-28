@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { requireAdmin } from "@/lib/auth";
 import { getCloudflareEnv } from "@/lib/cloudflare";
+import { verifySameOrigin } from "@/lib/csrf";
 import { getStoreSettings } from "@/lib/data";
 import { cleanMultilineText, cleanText, sanitizeEmail, sanitizeSafeUrl } from "@/lib/sanitize";
 
@@ -36,6 +37,9 @@ export async function GET() {
 }
 
 export async function PATCH(request: Request) {
+  if (!verifySameOrigin(request)) {
+    return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+  }
   const session = await requireAdmin();
   if (!session) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });

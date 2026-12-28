@@ -184,6 +184,18 @@ export async function POST(request: Request) {
     if (!calc.ok) {
       return NextResponse.json({ error: calc.error }, { status: 400 });
     }
+    const claimRes = await db
+      .prepare(
+        "UPDATE promo_codes SET used_count = used_count + 1 WHERE id = ? AND is_active = 1 AND (max_uses IS NULL OR used_count < max_uses)"
+      )
+      .bind(promoRow.id)
+      .run();
+    if ((claimRes.meta?.changes ?? 0) !== 1) {
+      return NextResponse.json(
+        { error: "This promo code is no longer available." },
+        { status: 400 }
+      );
+    }
     appliedPromoCode = promoRow.code;
     appliedPromoId = promoRow.id;
     discountNgn = calc.discountNgn;
@@ -236,6 +248,12 @@ export async function POST(request: Request) {
   }
 
   if (!trackingCode || !orderId) {
+    if (appliedPromoId !== null) {
+      await db
+        .prepare("UPDATE promo_codes SET used_count = MAX(0, used_count - 1) WHERE id = ?")
+        .bind(appliedPromoId)
+        .run();
+    }
     return NextResponse.json(
       { error: "Unable to create order right now. Please try again." },
       { status: 500 }
@@ -257,15 +275,6 @@ export async function POST(request: Request) {
         line.quantity,
         line.lineTotalNgn
       )
-      .run();
-  }
-
-  if (appliedPromoId !== null) {
-    await db
-      .prepare(
-        "UPDATE promo_codes SET used_count = used_count + 1 WHERE id = ? AND (max_uses IS NULL OR used_count < max_uses)"
-      )
-      .bind(appliedPromoId)
       .run();
   }
 

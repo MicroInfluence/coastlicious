@@ -47,14 +47,19 @@ export async function POST(request: Request) {
   }
 
   const { db } = await getCloudflareEnv();
-  if (db) {
-    await db
-      .prepare(
-        "INSERT INTO contact_messages (name, phone_or_email, message, created_at) VALUES (?, ?, ?, ?)"
-      )
-      .bind(name, phoneOrEmail, message, new Date().toISOString())
-      .run();
+  if (!db) {
+    return NextResponse.json(
+      { error: "Message service temporarily unavailable." },
+      { status: 503 }
+    );
   }
+
+  await db
+    .prepare(
+      "INSERT INTO contact_messages (name, phone_or_email, message, created_at) VALUES (?, ?, ?, ?)"
+    )
+    .bind(name, phoneOrEmail, message, new Date().toISOString())
+    .run();
 
   return NextResponse.json({ ok: true }, { status: 201 });
 }

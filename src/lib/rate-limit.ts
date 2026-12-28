@@ -28,6 +28,15 @@ export async function checkRateLimit(
   const now = Math.floor(Date.now() / 1000);
   const resetAt = now + windowSeconds;
 
+  // Opportunistic cleanup of expired rate-limit buckets to keep D1 compact
+  if (Math.random() < 0.05) {
+    try {
+      await db.prepare("DELETE FROM rate_limits WHERE reset_at <= ?").bind(now).run();
+    } catch {
+      // Non-fatal cleanup error
+    }
+  }
+
   const existing = await db
     .prepare("SELECT count, reset_at FROM rate_limits WHERE rate_key = ?")
     .bind(rateKey)

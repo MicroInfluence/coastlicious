@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { requireAdmin } from "@/lib/auth";
 import { getCloudflareEnv } from "@/lib/cloudflare";
+import { verifySameOrigin } from "@/lib/csrf";
 import { storeMedia } from "@/lib/media-storage";
 import { generateMediaKey, validateUploadedFileBytes } from "@/lib/media-validation";
 import { checkRateLimit, getClientIp } from "@/lib/rate-limit";
@@ -9,6 +10,9 @@ export async function POST(
   request: Request,
   context: { params: Promise<{ id: string }> }
 ) {
+  if (!verifySameOrigin(request)) {
+    return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+  }
   const session = await requireAdmin();
   if (!session) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
@@ -43,6 +47,14 @@ export async function POST(
     return NextResponse.json({ error: "Menu item not found." }, { status: 404 });
   }
 
+  const contentLength = Number(request.headers.get("content-length") ?? "0");
+  if (Number.isFinite(contentLength) && contentLength > 3.5 * 1024 * 1024) {
+    return NextResponse.json(
+      { error: "File exceeds maximum 3 MB upload limit." },
+      { status: 413 }
+    );
+  }
+
   let formData: FormData;
   try {
     formData = await request.formData();
@@ -53,6 +65,12 @@ export async function POST(
   const file = formData.get("image");
   if (!(file instanceof File)) {
     return NextResponse.json({ error: "Please select an image file." }, { status: 400 });
+  }
+  if (file.size > 3 * 1024 * 1024) {
+    return NextResponse.json(
+      { error: "File exceeds maximum 3 MB upload limit." },
+      { status: 413 }
+    );
   }
 
   const bytes = new Uint8Array(await file.arrayBuffer());

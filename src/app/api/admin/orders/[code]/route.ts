@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { requireAdmin } from "@/lib/auth";
 import { getCloudflareEnv } from "@/lib/cloudflare";
+import { verifySameOrigin } from "@/lib/csrf";
 import { getOrderByTrackingCode } from "@/lib/data";
 import { cleanMultilineText, TRACKING_CODE_RE } from "@/lib/sanitize";
 
@@ -24,6 +25,9 @@ export async function PATCH(
   request: Request,
   context: { params: Promise<{ code: string }> }
 ) {
+  if (!verifySameOrigin(request)) {
+    return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+  }
   const session = await requireAdmin();
   if (!session) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });

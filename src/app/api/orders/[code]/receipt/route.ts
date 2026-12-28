@@ -38,6 +38,14 @@ export async function POST(
     );
   }
 
+  const contentLength = Number(request.headers.get("content-length") ?? "0");
+  if (Number.isFinite(contentLength) && contentLength > 3.5 * 1024 * 1024) {
+    return NextResponse.json(
+      { error: "File exceeds maximum 3 MB upload limit." },
+      { status: 413 }
+    );
+  }
+
   let formData: FormData;
   try {
     formData = await request.formData();
@@ -48,6 +56,12 @@ export async function POST(
   const file = formData.get("receipt");
   if (!(file instanceof File)) {
     return NextResponse.json({ error: "Please select a receipt image or PDF." }, { status: 400 });
+  }
+  if (file.size > 3 * 1024 * 1024) {
+    return NextResponse.json(
+      { error: "File exceeds maximum 3 MB upload limit." },
+      { status: 413 }
+    );
   }
 
   const bytes = new Uint8Array(await file.arrayBuffer());

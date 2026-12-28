@@ -14,6 +14,7 @@ import {
   validateUploadedFileBytes,
 } from "../src/lib/media-validation.ts";
 import { formatNgn, maskPhone } from "../src/lib/format.ts";
+import { verifySameOrigin } from "../src/lib/csrf.ts";
 import { calculatePromoDiscount, normalizePromoCode } from "../src/lib/promo.ts";
 import { SEED_MENU_ITEMS } from "../src/lib/seed-data.ts";
 
@@ -105,4 +106,35 @@ test("promo discount helpers validate rules and calculate discounts accurately",
     discountNgn: 700,
     label: "₦1,000 off",
   });
+});
+
+test("verifySameOrigin accepts same-origin requests and blocks cross-origin CSRF", () => {
+  const sameOriginReq = new Request("https://coastlicious.com/api/admin/settings", {
+    method: "PATCH",
+    headers: {
+      host: "coastlicious.com",
+      origin: "https://coastlicious.com",
+      "sec-fetch-site": "same-origin",
+    },
+  });
+  assert.equal(verifySameOrigin(sameOriginReq), true);
+
+  const crossOriginReq = new Request("https://coastlicious.com/api/admin/settings", {
+    method: "PATCH",
+    headers: {
+      host: "coastlicious.com",
+      origin: "https://evil.example",
+      "sec-fetch-site": "cross-site",
+    },
+  });
+  assert.equal(verifySameOrigin(crossOriginReq), false);
+
+  const spoofedRefererReq = new Request("https://coastlicious.com/api/admin/promos", {
+    method: "POST",
+    headers: {
+      host: "coastlicious.com",
+      referer: "https://attacker.test/form.html",
+    },
+  });
+  assert.equal(verifySameOrigin(spoofedRefererReq), false);
 });
