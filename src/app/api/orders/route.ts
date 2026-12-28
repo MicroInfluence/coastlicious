@@ -16,7 +16,7 @@ const CreateOrderSchema = z.object({
   customerName: z.string().min(2).max(120),
   customerPhone: z.string().min(10).max(30),
   customerEmail: z.string().max(254).optional().or(z.literal("")),
-  fulfillmentType: z.enum(["pickup", "delivery"]),
+  fulfillmentType: z.enum(["pickup", "delivery", "in_shop"]),
   deliveryAddress: z.string().max(400).optional().or(z.literal("")),
   deliveryNote: z.string().max(300).optional().or(z.literal("")),
   kitchenNote: z.string().max(300).optional().or(z.literal("")),

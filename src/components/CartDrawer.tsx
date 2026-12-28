@@ -190,7 +190,7 @@ export function CartDrawer({ pairingSuggestions }: CartDrawerProps) {
               <span className="text-lg font-semibold text-[#4D3423]">{formatNgn(subtotalNgn)}</span>
             </div>
             <p className="text-xs text-[#786557]">
-              No account needed. Track your order with a personal tracking code at checkout.
+              Pay and track directly on site.
             </p>
             <Link
               href="/checkout"

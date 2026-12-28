@@ -13,9 +13,10 @@ import {
   ShoppingBag,
   Store,
   Trash2,
+  Utensils,
 } from "lucide-react";
 import { useCart } from "./CartContext";
-import { formatNgn } from "@/lib/format";
+import { formatNgn, FulfillmentType } from "@/lib/format";
 import { MenuItem, StoreSettings } from "@/lib/seed-data";
 
 export function CheckoutClient({
@@ -29,7 +30,7 @@ export function CheckoutClient({
   const { items, subtotalNgn, updateQuantity, removeItem, addItem, clearCart, saveRecentOrder } =
     useCart();
 
-  const [fulfillmentType, setFulfillmentType] = useState<"pickup" | "delivery">("delivery");
+  const [fulfillmentType, setFulfillmentType] = useState<FulfillmentType>("delivery");
   const [customerName, setCustomerName] = useState("");
   const [customerPhone, setCustomerPhone] = useState("");
   const [customerEmail, setCustomerEmail] = useState("");
@@ -78,7 +79,7 @@ export function CheckoutClient({
       const payload = (await res.json()) as {
         trackingCode?: string;
         totalNgn?: number;
-        fulfillmentType?: "pickup" | "delivery";
+        fulfillmentType?: FulfillmentType;
         error?: string;
       };
 
@@ -107,16 +108,13 @@ export function CheckoutClient({
       <div className="mx-auto max-w-xl rounded-3xl border border-[#EDE5D8] bg-white p-10 text-center space-y-4">
         <ShoppingBag className="mx-auto h-10 w-10 text-[#5C1E2B]" />
         <h2 className="font-serif-display text-3xl font-semibold text-[#4D3423]">
-          Your bag is currently empty
+          Your bag is empty
         </h2>
-        <p className="text-sm text-[#786557]">
-          Pick out your favourite shawarma, smoothie, fresh juice, or fruit salad before checking out.
-        </p>
         <Link
           href="/menu"
           className="inline-flex items-center gap-2 rounded-full bg-[#5C1E2B] px-6 py-3 text-sm font-semibold text-white hover:bg-[#43131e] transition"
         >
-          Browse COAST Menu
+          Browse Menu
           <ArrowRight className="h-4 w-4" />
         </Link>
       </div>
@@ -124,57 +122,66 @@ export function CheckoutClient({
   }
 
   return (
-    <form onSubmit={handleSubmit} className="grid gap-8 lg:grid-cols-12">
-      <div className="lg:col-span-7 space-y-6">
-        <div className="rounded-3xl border border-[#EDE5D8] bg-white p-6 sm:p-8 space-y-6">
-          <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#5C1E2B]">
-              Guest Checkout · No Account Required
-            </p>
-            <h2 className="mt-1 font-serif-display text-3xl font-semibold text-[#4D3423]">
-              How would you like your order?
-            </h2>
-          </div>
+    <form onSubmit={handleSubmit} className="grid gap-6 lg:grid-cols-12">
+      <div className="lg:col-span-7 space-y-5">
+        <div className="rounded-3xl border border-[#EDE5D8] bg-white p-6 space-y-5">
+          <h2 className="font-serif-display text-2xl sm:text-3xl font-semibold text-[#4D3423]">
+            Order Details
+          </h2>
 
-          <div className="grid gap-3 sm:grid-cols-2">
+          <div className="grid gap-2.5 sm:grid-cols-3">
             <button
               type="button"
               onClick={() => setFulfillmentType("delivery")}
-              className={`flex items-start gap-3 rounded-2xl border p-4 text-left transition ${
+              className={`flex items-start gap-2.5 rounded-2xl border p-3.5 text-left transition ${
                 fulfillmentType === "delivery"
                   ? "border-[#5C1E2B] bg-[#FAF7F2] ring-1 ring-[#5C1E2B]"
                   : "border-[#EDE5D8] bg-white hover:border-[#DFD3C0]"
               }`}
             >
-              <Bike className="mt-0.5 h-5 w-5 shrink-0 text-[#5C1E2B]" />
+              <Bike className="mt-0.5 h-4 w-4 shrink-0 text-[#5C1E2B]" />
               <div>
                 <p className="text-sm font-semibold text-[#4D3423]">Delivery</p>
-                <p className="text-xs text-[#786557]">
-                  Sent straight to you (+{formatNgn(settings.delivery_fee_ngn)})
-                </p>
+                <p className="text-xs text-[#786557]">+{formatNgn(settings.delivery_fee_ngn)}</p>
               </div>
             </button>
 
             <button
               type="button"
               onClick={() => setFulfillmentType("pickup")}
-              className={`flex items-start gap-3 rounded-2xl border p-4 text-left transition ${
+              className={`flex items-start gap-2.5 rounded-2xl border p-3.5 text-left transition ${
                 fulfillmentType === "pickup"
                   ? "border-[#5C1E2B] bg-[#FAF7F2] ring-1 ring-[#5C1E2B]"
                   : "border-[#EDE5D8] bg-white hover:border-[#DFD3C0]"
               }`}
             >
-              <Store className="mt-0.5 h-5 w-5 shrink-0 text-[#5C1E2B]" />
+              <Store className="mt-0.5 h-4 w-4 shrink-0 text-[#5C1E2B]" />
               <div>
                 <p className="text-sm font-semibold text-[#4D3423]">Pickup</p>
-                <p className="text-xs text-[#786557]">Collect fresh at COAST (Free)</p>
+                <p className="text-xs text-[#786557]">Free</p>
+              </div>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setFulfillmentType("in_shop")}
+              className={`flex items-start gap-2.5 rounded-2xl border p-3.5 text-left transition ${
+                fulfillmentType === "in_shop"
+                  ? "border-[#5C1E2B] bg-[#FAF7F2] ring-1 ring-[#5C1E2B]"
+                  : "border-[#EDE5D8] bg-white hover:border-[#DFD3C0]"
+              }`}
+            >
+              <Utensils className="mt-0.5 h-4 w-4 shrink-0 text-[#5C1E2B]" />
+              <div>
+                <p className="text-sm font-semibold text-[#4D3423]">In-Shop</p>
+                <p className="text-xs text-[#786557]">At COAST · Free</p>
               </div>
             </button>
           </div>
 
           <div className="grid gap-4 sm:grid-cols-2">
-            <label className="space-y-1.5 text-sm">
-              <span className="font-medium text-[#4D3423]">Your Name *</span>
+            <label className="space-y-1 text-sm">
+              <span className="font-medium text-[#4D3423]">Name *</span>
               <input
                 type="text"
                 required
@@ -182,13 +189,13 @@ export function CheckoutClient({
                 maxLength={120}
                 value={customerName}
                 onChange={(e) => setCustomerName(e.target.value)}
-                placeholder="e.g. Amara Okafor"
+                placeholder="Your name"
                 className="w-full rounded-xl border border-[#DFD3C0] bg-[#FAF7F2] px-4 py-2.5 text-sm text-[#4D3423] focus:border-[#5C1E2B] focus:outline-none"
               />
             </label>
 
-            <label className="space-y-1.5 text-sm">
-              <span className="font-medium text-[#4D3423]">Phone / WhatsApp *</span>
+            <label className="space-y-1 text-sm">
+              <span className="font-medium text-[#4D3423]">Phone *</span>
               <input
                 type="tel"
                 required
@@ -202,84 +209,71 @@ export function CheckoutClient({
             </label>
           </div>
 
-          <label className="block space-y-1.5 text-sm">
+          <label className="block space-y-1 text-sm">
             <span className="font-medium text-[#4D3423]">Email (optional)</span>
             <input
               type="email"
               maxLength={254}
               value={customerEmail}
               onChange={(e) => setCustomerEmail(e.target.value)}
-              placeholder="Optional. Your tracking code works without email"
+              placeholder="Optional"
               className="w-full rounded-xl border border-[#DFD3C0] bg-[#FAF7F2] px-4 py-2.5 text-sm text-[#4D3423] focus:border-[#5C1E2B] focus:outline-none"
             />
           </label>
 
-          {fulfillmentType === "delivery" ? (
-            <div className="space-y-4">
-              <label className="block space-y-1.5 text-sm">
+          {fulfillmentType === "delivery" && (
+            <div className="space-y-3">
+              <label className="block space-y-1 text-sm">
                 <span className="font-medium text-[#4D3423]">Delivery Address *</span>
                 <textarea
                   required
-                  rows={3}
+                  rows={2}
                   minLength={6}
                   maxLength={400}
                   value={deliveryAddress}
                   onChange={(e) => setDeliveryAddress(e.target.value)}
-                  placeholder="Street address, estate, landmark, or hostel/apartment details"
+                  placeholder="Street, estate, or landmark"
                   className="w-full rounded-xl border border-[#DFD3C0] bg-[#FAF7F2] px-4 py-2.5 text-sm text-[#4D3423] focus:border-[#5C1E2B] focus:outline-none"
                 />
               </label>
 
-              <label className="block space-y-1.5 text-sm">
+              <label className="block space-y-1 text-sm">
                 <span className="font-medium text-[#4D3423]">Delivery Note (optional)</span>
                 <input
                   type="text"
                   maxLength={300}
                   value={deliveryNote}
                   onChange={(e) => setDeliveryNote(e.target.value)}
-                  placeholder="e.g. Call at the gate when arriving"
+                  placeholder="Gate or call instructions"
                   className="w-full rounded-xl border border-[#DFD3C0] bg-[#FAF7F2] px-4 py-2.5 text-sm text-[#4D3423] focus:border-[#5C1E2B] focus:outline-none"
                 />
               </label>
             </div>
-          ) : (
-            <div className="rounded-2xl border border-[#EDE5D8] bg-[#FAF7F2] p-4 text-sm text-[#4D3423]">
-              <p className="font-semibold text-[#5C1E2B]">Pickup Info</p>
-              <p className="mt-1 text-xs leading-relaxed text-[#786557]">
-                {settings.pickup_address} · Hours: {settings.opening_hours}
-              </p>
-            </div>
           )}
 
-          <label className="block space-y-1.5 text-sm">
-            <span className="font-medium text-[#4D3423]">Kitchen Note (optional)</span>
+          <label className="block space-y-1 text-sm">
+            <span className="font-medium text-[#4D3423]">
+              {fulfillmentType === "in_shop" ? "Table / Kitchen Note (optional)" : "Kitchen Note (optional)"}
+            </span>
             <input
               type="text"
               maxLength={300}
               value={kitchenNote}
               onChange={(e) => setKitchenNote(e.target.value)}
-              placeholder="e.g. Extra pepper, light dressing, chilled drink"
+              placeholder={
+                fulfillmentType === "in_shop"
+                  ? "Table number or food preferences"
+                  : "Extra pepper, light dressing..."
+              }
               className="w-full rounded-xl border border-[#DFD3C0] bg-[#FAF7F2] px-4 py-2.5 text-sm text-[#4D3423] focus:border-[#5C1E2B] focus:outline-none"
             />
           </label>
         </div>
-
-        <div className="rounded-3xl border border-[#EDE5D8] bg-white p-6 space-y-3">
-          <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#5C1E2B]">
-            Payment Method · Bank Transfer
-          </p>
-          <p className="text-sm leading-relaxed text-[#4D3423]">
-            After placing your order, you will receive your unique{" "}
-            <span className="font-semibold">CST-XXXXXX</span> tracking code and our bank transfer
-            details ({settings.bank_name}). Upload your transfer screenshot or PDF receipt directly
-            on the next screen to confirm your order.
-          </p>
-        </div>
       </div>
 
       <div className="lg:col-span-5 space-y-6">
-        <div className="rounded-3xl border border-[#EDE5D8] bg-white p-6 sm:p-7 space-y-5 lg:sticky lg:top-24">
-          <div className="flex items-center justify-between border-b border-[#EDE5D8] pb-4">
+        <div className="rounded-3xl border border-[#EDE5D8] bg-white p-6 space-y-4 lg:sticky lg:top-24">
+          <div className="flex items-center justify-between border-b border-[#EDE5D8] pb-3.5">
             <h2 className="font-serif-display text-2xl font-semibold text-[#4D3423]">
               Order Summary
             </h2>
@@ -292,7 +286,7 @@ export function CheckoutClient({
             </Link>
           </div>
 
-          <ul className="space-y-3 max-h-72 overflow-y-auto pr-1">
+          <ul className="space-y-3 max-h-64 overflow-y-auto pr-1">
             {items.map((item) => (
               <li key={item.menuItemId} className="flex items-center justify-between gap-3 text-sm">
                 <div className="min-w-0 flex-1">
@@ -365,17 +359,23 @@ export function CheckoutClient({
             </div>
           )}
 
-          <div className="space-y-2 border-t border-[#EDE5D8] pt-4 text-sm">
+          <div className="space-y-2 border-t border-[#EDE5D8] pt-3.5 text-sm">
             <div className="flex justify-between text-[#786557]">
               <span>Subtotal</span>
               <span>{formatNgn(subtotalNgn)}</span>
             </div>
             <div className="flex justify-between text-[#786557]">
-              <span>{fulfillmentType === "delivery" ? "Delivery Fee" : "Pickup"}</span>
+              <span>
+                {fulfillmentType === "delivery"
+                  ? "Delivery Fee"
+                  : fulfillmentType === "in_shop"
+                    ? "In-Shop"
+                    : "Pickup"}
+              </span>
               <span>{deliveryFeeNgn === 0 ? "Free" : formatNgn(deliveryFeeNgn)}</span>
             </div>
-            <div className="flex justify-between border-t border-[#EDE5D8] pt-3 text-base font-semibold text-[#4D3423]">
-              <span>Total to Transfer</span>
+            <div className="flex justify-between border-t border-[#EDE5D8] pt-2.5 text-base font-semibold text-[#4D3423]">
+              <span>Total</span>
               <span className="text-lg text-[#5C1E2B]">{formatNgn(totalNgn)}</span>
             </div>
           </div>
@@ -383,19 +383,23 @@ export function CheckoutClient({
           {error && (
             <div
               role="alert"
-              className="flex items-start gap-2 rounded-2xl border border-[#E7B5BC] bg-[#FCE8EA] p-3.5 text-xs text-[#8E2430]"
+              className="flex items-start gap-2 rounded-2xl border border-[#E7B5BC] bg-[#FCE8EA] p-3 text-xs text-[#8E2430]"
             >
               <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
               <span>{error}</span>
             </div>
           )}
 
+          <p className="text-xs text-[#786557]">
+            Bank transfer details &amp; receipt upload appear on the next step.
+          </p>
+
           <button
             type="submit"
             disabled={submitting}
             className="flex w-full items-center justify-center gap-2 rounded-full bg-[#5C1E2B] px-6 py-3.5 text-sm font-semibold text-white hover:bg-[#43131e] disabled:opacity-60 transition"
           >
-            {submitting ? "Creating Your Order..." : "Place Order & Get Payment Details"}
+            {submitting ? "Placing Order..." : "Place Order & Pay"}
             <ArrowRight className="h-4 w-4" />
           </button>
         </div>

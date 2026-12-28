@@ -63,7 +63,10 @@ export async function GET(
           accountName: settings.bank_account_name,
         }
       : null,
-    pickupAddress: order.fulfillment_type === "pickup" ? settings.pickup_address : null,
+    pickupAddress:
+      order.fulfillment_type === "pickup" || order.fulfillment_type === "in_shop"
+        ? settings.pickup_address
+        : null,
     whatsappPhone: settings.whatsapp_phone,
   });
 }

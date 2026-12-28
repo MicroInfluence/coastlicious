@@ -14,7 +14,7 @@ import {
   Trash2,
 } from "lucide-react";
 import { OrderRecord } from "@/lib/data";
-import { formatNgn, ORDER_STATUS_META, OrderStatus } from "@/lib/format";
+import { formatFulfillmentLabel, formatNgn, ORDER_STATUS_META, OrderStatus } from "@/lib/format";
 import { MenuCategory, MenuItem, StoreSettings } from "@/lib/seed-data";
 
 interface ContactMessageRow {
@@ -327,10 +327,9 @@ export function AdminDashboardClient({
             >
               <option value="all">All Statuses</option>
               <option value="awaiting_verification">Awaiting Verification</option>
-              <option value="pending_payment">Awaiting Transfer</option>
-              <option value="confirmed">Confirmed</option>
-              <option value="preparing">Preparing</option>
-              <option value="ready">Ready for Pickup</option>
+              <option value="pending_payment">Order Placed (Unpaid)</option>
+              <option value="confirmed">Payment Confirmed</option>
+              <option value="ready">Order Ready</option>
               <option value="out_for_delivery">Out for Delivery</option>
               <option value="completed">Completed</option>
               <option value="payment_declined">Receipt Issue</option>
@@ -375,7 +374,7 @@ export function AdminDashboardClient({
                             {meta.label}
                           </span>
                           <span className="rounded-full bg-[#FAF7F2] px-2.5 py-0.5 text-[11px] font-medium uppercase text-[#786557]">
-                            {order.fulfillment_type}
+                            {formatFulfillmentLabel(order.fulfillment_type)}
                           </span>
                         </div>
                         <p className="mt-1 text-sm font-medium text-[#4D3423]">
@@ -446,20 +445,7 @@ export function AdminDashboardClient({
                         </button>
                       )}
 
-                      {order.status === "confirmed" && (
-                        <button
-                          type="button"
-                          disabled={busy}
-                          onClick={() =>
-                            void updateOrderStatus(order.tracking_code, "preparing")
-                          }
-                          className="rounded-full bg-[#5C1E2B] px-4 py-1.5 text-xs font-semibold text-white"
-                        >
-                          Start Preparing
-                        </button>
-                      )}
-
-                      {order.status === "preparing" && (
+                      {(order.status === "confirmed" || order.status === "preparing") && (
                         <button
                           type="button"
                           disabled={busy}
@@ -474,8 +460,8 @@ export function AdminDashboardClient({
                           className="rounded-full bg-[#5C1E2B] px-4 py-1.5 text-xs font-semibold text-white"
                         >
                           {order.fulfillment_type === "delivery"
-                            ? "Mark Out for Delivery"
-                            : "Mark Ready for Pickup"}
+                            ? "Out for Delivery"
+                            : "Order Ready"}
                         </button>
                       )}
 
@@ -489,7 +475,7 @@ export function AdminDashboardClient({
                           }
                           className="rounded-full bg-[#4D3423] px-4 py-1.5 text-xs font-semibold text-white"
                         >
-                          Mark Completed
+                          Mark Done
                         </button>
                       )}
 

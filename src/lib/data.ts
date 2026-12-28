@@ -25,7 +25,7 @@ export interface OrderRecord {
   customer_name: string;
   customer_phone: string;
   customer_email: string | null;
-  fulfillment_type: "pickup" | "delivery";
+  fulfillment_type: "pickup" | "delivery" | "in_shop";
   delivery_address: string | null;
   delivery_note: string | null;
   kitchen_note: string | null;

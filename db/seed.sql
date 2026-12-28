@@ -148,7 +148,7 @@ INSERT OR IGNORE INTO store_settings (
   '5371181038',
   'Muhammad Jamiu Habibullah',
   1000,
-  'Pickup details shared upon confirmation via WhatsApp (08142589822)',
+  'COAST Counter (Pickup & In-Shop)',
   'Daily · 4:00 PM - 10:00 PM'
 );
 

@@ -6,20 +6,26 @@ import {
   Check,
   CheckCircle2,
   Copy,
-  MessageCircle,
   RefreshCw,
   Upload,
 } from "lucide-react";
 import { useCart } from "./CartContext";
 import { CoastlinePoll } from "./CoastlinePoll";
-import { buildWhatsAppUrl, formatNgn, ORDER_STATUS_META, OrderStatus } from "@/lib/format";
+import {
+  buildWhatsAppUrl,
+  formatFulfillmentLabel,
+  formatNgn,
+  FulfillmentType,
+  ORDER_STATUS_META,
+  OrderStatus,
+} from "@/lib/format";
 import { PollQuestion } from "@/lib/seed-data";
 
 export interface PublicOrderState {
   trackingCode: string;
   status: OrderStatus;
   statusMeta: { label: string; description: string; badgeClass: string; step: number };
-  fulfillmentType: "pickup" | "delivery";
+  fulfillmentType: FulfillmentType;
   customerFirstName: string;
   maskedPhone: string;
   subtotalNgn: number;
@@ -119,7 +125,7 @@ export function OrderTrackerClient({
       });
       const payload = (await res.json()) as { ok?: boolean; error?: string };
       if (!res.ok || !payload.ok) {
-        setUploadError(payload.error ?? "Receipt upload failed. Try a JPG, PNG, WebP, or PDF.");
+        setUploadError(payload.error ?? "Upload failed. Try a JPG, PNG, WebP, or PDF.");
         return;
       }
       setUploadSuccess(true);
@@ -138,49 +144,42 @@ export function OrderTrackerClient({
 
   const steps = [
     { step: 1, label: "Order Placed" },
-    { step: 2, label: "Receipt Sent" },
-    { step: 3, label: "Payment Confirmed" },
-    { step: 4, label: "Preparing Fresh" },
+    { step: 2, label: "Payment Confirmed" },
     {
-      step: 5,
-      label: order.fulfillmentType === "delivery" ? "Out for Delivery" : "Ready for Pickup",
+      step: 3,
+      label: order.fulfillmentType === "delivery" ? "Out for Delivery" : "Order Ready",
     },
   ];
 
   const whatsappHelpUrl = buildWhatsAppUrl(
     order.whatsappPhone,
-    `Hi COAST! Checking on order ${order.trackingCode} (${formatNgn(order.totalNgn)}).`
+    `Hi COAST, checking on order ${order.trackingCode} (${formatNgn(order.totalNgn)}).`
   );
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-6">
       {isNewOrder && (
-        <div className="rounded-3xl border border-[#BBDAC5] bg-[#E9F3EC] p-5 text-sm text-[#235C36] flex items-start gap-3">
-          <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0" />
-          <div>
-            <p className="font-semibold">Order placed! Save your tracking code below.</p>
-            <p className="mt-0.5 text-xs">
-              We&apos;ve also saved it on this browser so you can return anytime without logging in.
-            </p>
-          </div>
+        <div className="rounded-2xl border border-[#BBDAC5] bg-[#E9F3EC] px-5 py-3.5 text-sm text-[#235C36] flex items-center gap-3">
+          <CheckCircle2 className="h-5 w-5 shrink-0" />
+          <span>Saved on this device. Open Track Order anytime to check progress.</span>
         </div>
       )}
 
-      {/* Header Card */}
-      <div className="rounded-3xl border border-[#EDE5D8] bg-white p-6 sm:p-8 space-y-6">
-        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+      {/* Status Card */}
+      <div className="rounded-3xl border border-[#EDE5D8] bg-white p-6 sm:p-7 space-y-5">
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#786557]">
-              Tracking Number · {order.customerFirstName} ({order.maskedPhone})
+            <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#786557]">
+              {formatFulfillmentLabel(order.fulfillmentType)} · {order.customerFirstName} ({order.maskedPhone})
             </p>
             <div className="mt-1 flex items-center gap-3">
-              <h1 className="font-mono text-3xl font-bold tracking-wider text-[#4D3423] sm:text-4xl">
+              <h1 className="font-mono text-3xl font-bold tracking-wider text-[#4D3423]">
                 {order.trackingCode}
               </h1>
               <button
                 type="button"
                 onClick={() => copyText("code", order.trackingCode)}
-                className="inline-flex items-center gap-1.5 rounded-full border border-[#DFD3C0] bg-[#FAF7F2] px-3 py-1.5 text-xs font-medium text-[#4D3423] hover:border-[#5C1E2B]"
+                className="inline-flex items-center gap-1.5 rounded-full border border-[#DFD3C0] bg-[#FAF7F2] px-3 py-1 text-xs font-medium text-[#4D3423] hover:border-[#5C1E2B]"
               >
                 {copiedKey === "code" ? (
                   <>
@@ -197,9 +196,9 @@ export function OrderTrackerClient({
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2.5">
+          <div className="flex flex-wrap items-center gap-2">
             <span
-              className={`rounded-full border px-4 py-1.5 text-xs font-semibold uppercase tracking-[0.12em] ${meta.badgeClass}`}
+              className={`rounded-full border px-3.5 py-1 text-xs font-semibold uppercase tracking-[0.1em] ${meta.badgeClass}`}
             >
               {meta.label}
             </span>
@@ -207,7 +206,7 @@ export function OrderTrackerClient({
               type="button"
               onClick={() => void refreshOrder()}
               disabled={refreshing}
-              className="inline-flex items-center gap-1.5 rounded-full border border-[#DFD3C0] bg-white px-3.5 py-1.5 text-xs font-medium text-[#4D3423] hover:bg-[#FAF7F2]"
+              className="inline-flex items-center gap-1.5 rounded-full border border-[#DFD3C0] bg-white px-3 py-1 text-xs font-medium text-[#4D3423] hover:bg-[#FAF7F2]"
             >
               <RefreshCw className={`h-3.5 w-3.5 ${refreshing ? "animate-spin" : ""}`} />
               <span>Refresh</span>
@@ -218,7 +217,7 @@ export function OrderTrackerClient({
         <p className="text-sm text-[#4D3423]">{meta.description}</p>
 
         {order.status !== "cancelled" && (
-          <div className="grid gap-2 sm:grid-cols-5 pt-2">
+          <div className="grid grid-cols-3 gap-2 pt-1">
             {steps.map((s) => {
               const done = meta.step >= s.step;
               return (
@@ -230,7 +229,7 @@ export function OrderTrackerClient({
                       : "border-[#EDE5D8] bg-[#FAF7F2] text-[#786557]"
                   }`}
                 >
-                  <p className="text-[10px] font-semibold uppercase tracking-[0.16em] opacity-80">
+                  <p className="text-[10px] font-semibold uppercase tracking-[0.14em] opacity-80">
                     0{s.step}
                   </p>
                   <p className="mt-0.5 text-xs font-semibold">{s.label}</p>
@@ -241,32 +240,24 @@ export function OrderTrackerClient({
         )}
       </div>
 
-      {/* Bank Transfer & Receipt Upload */}
+      {/* Payment & Receipt Upload */}
       {needsPayment && order.bank && (
-        <div className="grid gap-6 lg:grid-cols-12">
-          <div className="lg:col-span-6 rounded-3xl border border-[#DFD3C0] bg-white p-6 sm:p-8 space-y-5">
-            <div>
-              <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#5C1E2B]">
-                Step 1 · Bank Transfer
-              </p>
-              <h2 className="mt-1 font-serif-display text-3xl font-semibold text-[#4D3423]">
-                Transfer {formatNgn(order.totalNgn)}
-              </h2>
-            </div>
+        <div className="grid gap-5 lg:grid-cols-12">
+          <div className="lg:col-span-6 rounded-3xl border border-[#DFD3C0] bg-white p-6 space-y-4">
+            <h2 className="font-serif-display text-2xl font-semibold text-[#4D3423]">
+              Transfer {formatNgn(order.totalNgn)}
+            </h2>
 
             {order.status === "payment_declined" && order.reviewNote && (
-              <div className="flex items-start gap-2.5 rounded-2xl border border-[#E7B5BC] bg-[#FCE8EA] p-4 text-xs text-[#8E2430]">
+              <div className="flex items-start gap-2 rounded-2xl border border-[#E7B5BC] bg-[#FCE8EA] p-3.5 text-xs text-[#8E2430]">
                 <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
-                <div>
-                  <p className="font-semibold">Staff Note:</p>
-                  <p className="mt-0.5">{order.reviewNote}</p>
-                </div>
+                <span>{order.reviewNote}</span>
               </div>
             )}
 
-            <div className="space-y-3 rounded-2xl border border-[#EDE5D8] bg-[#FAF7F2] p-4 text-sm">
+            <div className="space-y-2.5 rounded-2xl border border-[#EDE5D8] bg-[#FAF7F2] p-4 text-sm">
               <div className="flex items-center justify-between">
-                <span className="text-[#786557]">Bank Name</span>
+                <span className="text-[#786557]">Bank</span>
                 <span className="font-semibold text-[#4D3423]">{order.bank.bankName}</span>
               </div>
               <div className="flex items-center justify-between">
@@ -288,8 +279,8 @@ export function OrderTrackerClient({
                 <span className="text-[#786557]">Account Name</span>
                 <span className="font-semibold text-[#4D3423]">{order.bank.accountName}</span>
               </div>
-              <div className="flex items-center justify-between border-t border-[#DFD3C0] pt-2.5">
-                <span className="text-[#786557]">Exact Amount</span>
+              <div className="flex items-center justify-between border-t border-[#DFD3C0] pt-2">
+                <span className="text-[#786557]">Amount</span>
                 <div className="flex items-center gap-2">
                   <span className="text-base font-bold text-[#5C1E2B]">
                     {formatNgn(order.totalNgn)}
@@ -304,35 +295,19 @@ export function OrderTrackerClient({
                 </div>
               </div>
             </div>
-
-            <p className="text-xs text-[#786557]">
-              Include <span className="font-semibold text-[#4D3423]">{order.trackingCode}</span> in
-              your transfer narration if your bank app allows a note.
-            </p>
           </div>
 
-          <div className="lg:col-span-6 rounded-3xl border border-[#DFD3C0] bg-white p-6 sm:p-8 flex flex-col justify-between space-y-5">
-            <div className="space-y-2">
-              <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#5C1E2B]">
-                Step 2 · Upload Payment Receipt
-              </p>
-              <h2 className="font-serif-display text-3xl font-semibold text-[#4D3423]">
-                Confirm your transfer
-              </h2>
-              <p className="text-sm text-[#786557]">
-                Upload a screenshot or PDF of your bank transfer receipt (JPG, PNG, WebP, AVIF, or
-                PDF up to 3 MB).
-              </p>
-            </div>
+          <div className="lg:col-span-6 rounded-3xl border border-[#DFD3C0] bg-white p-6 flex flex-col justify-between space-y-4">
+            <h2 className="font-serif-display text-2xl font-semibold text-[#4D3423]">
+              Upload Transfer Receipt
+            </h2>
 
-            <label className="flex cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed border-[#DFD3C0] bg-[#FAF7F2] px-6 py-8 text-center hover:border-[#5C1E2B] transition">
-              <Upload className="h-7 w-7 text-[#5C1E2B]" />
+            <label className="flex cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed border-[#DFD3C0] bg-[#FAF7F2] px-6 py-7 text-center hover:border-[#5C1E2B] transition">
+              <Upload className="h-6 w-6 text-[#5C1E2B]" />
               <span className="mt-2 text-sm font-semibold text-[#4D3423]">
-                {uploading ? "Uploading Receipt..." : "Choose Receipt Image or PDF"}
+                {uploading ? "Uploading..." : "Select Receipt Image or PDF"}
               </span>
-              <span className="mt-1 text-xs text-[#786557]">
-                Tap to select from phone gallery or files
-              </span>
+              <span className="mt-1 text-xs text-[#786557]">JPG, PNG, WebP, or PDF (max 3 MB)</span>
               <input
                 type="file"
                 accept="image/jpeg,image/png,image/webp,image/avif,application/pdf"
@@ -349,32 +324,22 @@ export function OrderTrackerClient({
             )}
             {uploadSuccess && (
               <div className="rounded-xl border border-[#BBDAC5] bg-[#E9F3EC] p-3 text-xs text-[#235C36]">
-                Receipt uploaded! Our team is verifying your transfer now.
+                Receipt uploaded. Awaiting confirmation.
               </div>
             )}
-
-            <a
-              href={whatsappHelpUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center justify-center gap-2 rounded-full border border-[#DFD3C0] bg-white px-5 py-2.5 text-xs font-semibold text-[#4D3423] hover:border-[#5C1E2B]"
-            >
-              <MessageCircle className="h-4 w-4 text-[#5C1E2B]" />
-              <span>Need help? Message COAST on WhatsApp</span>
-            </a>
           </div>
         </div>
       )}
 
-      {/* Order Breakdown */}
-      <div className="grid gap-6 lg:grid-cols-12">
-        <div className="lg:col-span-7 rounded-3xl border border-[#EDE5D8] bg-white p-6 sm:p-8 space-y-4">
+      {/* Order Summary */}
+      <div className="grid gap-5 lg:grid-cols-12">
+        <div className="lg:col-span-7 rounded-3xl border border-[#EDE5D8] bg-white p-6 space-y-3">
           <h2 className="font-serif-display text-2xl font-semibold text-[#4D3423]">
-            Items in this Order
+            Items
           </h2>
           <ul className="divide-y divide-[#EDE5D8]">
             {order.items.map((item, idx) => (
-              <li key={`${item.itemName}-${idx}`} className="flex items-center justify-between py-3 text-sm">
+              <li key={`${item.itemName}-${idx}`} className="flex items-center justify-between py-2.5 text-sm">
                 <div>
                   <p className="font-medium text-[#4D3423]">{item.itemName}</p>
                   <p className="text-xs text-[#786557]">
@@ -387,49 +352,48 @@ export function OrderTrackerClient({
               </li>
             ))}
           </ul>
-          <div className="space-y-1.5 border-t border-[#EDE5D8] pt-4 text-sm">
+          <div className="space-y-1.5 border-t border-[#EDE5D8] pt-3 text-sm">
             <div className="flex justify-between text-[#786557]">
               <span>Subtotal</span>
               <span>{formatNgn(order.subtotalNgn)}</span>
             </div>
             <div className="flex justify-between text-[#786557]">
-              <span>{order.fulfillmentType === "delivery" ? "Delivery Fee" : "Pickup"}</span>
+              <span>{formatFulfillmentLabel(order.fulfillmentType)}</span>
               <span>{order.deliveryFeeNgn === 0 ? "Free" : formatNgn(order.deliveryFeeNgn)}</span>
             </div>
-            <div className="flex justify-between pt-2 text-base font-bold text-[#4D3423]">
+            <div className="flex justify-between pt-1.5 text-base font-bold text-[#4D3423]">
               <span>Total</span>
               <span className="text-[#5C1E2B]">{formatNgn(order.totalNgn)}</span>
             </div>
           </div>
         </div>
 
-        <div className="lg:col-span-5 rounded-3xl border border-[#EDE5D8] bg-white p-6 sm:p-8 space-y-4">
-          <h2 className="font-serif-display text-2xl font-semibold text-[#4D3423]">
-            {order.fulfillmentType === "pickup" ? "Pickup Information" : "Delivery Details"}
-          </h2>
-          {order.fulfillmentType === "pickup" ? (
-            <p className="text-sm text-[#786557] leading-relaxed">
-              {order.pickupAddress ?? "Pickup details shared via WhatsApp."}
+        <div className="lg:col-span-5 rounded-3xl border border-[#EDE5D8] bg-white p-6 flex flex-col justify-between space-y-4">
+          <div className="space-y-2">
+            <h2 className="font-serif-display text-2xl font-semibold text-[#4D3423]">
+              {formatFulfillmentLabel(order.fulfillmentType)}
+            </h2>
+            <p className="text-sm text-[#786557]">
+              {order.fulfillmentType === "delivery"
+                ? "Delivering to your submitted address."
+                : order.pickupAddress ?? "COAST Counter (Pickup & In-Shop)"}
             </p>
-          ) : (
-            <p className="text-sm text-[#786557] leading-relaxed">
-              Delivering to your submitted address. For privacy, your full street address is hidden on
-              this public tracking page.
-            </p>
-          )}
-          <a
-            href={whatsappHelpUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#4D3423] px-5 py-3 text-sm font-semibold text-white hover:bg-[#5C1E2B] transition"
-          >
-            <MessageCircle className="h-4 w-4" />
-            <span>Chat on WhatsApp ({order.whatsappPhone})</span>
-          </a>
+          </div>
+
+          <p className="border-t border-[#EDE5D8] pt-4 text-xs text-[#786557]">
+            Order delayed or need help?{" "}
+            <a
+              href={whatsappHelpUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="font-semibold text-[#5C1E2B] underline underline-offset-4"
+            >
+              Message on WhatsApp
+            </a>
+          </p>
         </div>
       </div>
 
-      {/* Interactive Coastline Poll while waiting */}
       <CoastlinePoll initialQuestions={pollQuestions} />
     </div>
   );

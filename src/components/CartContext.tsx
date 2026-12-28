@@ -23,7 +23,7 @@ export interface CartItem {
 export interface RecentOrderEntry {
   trackingCode: string;
   totalNgn: number;
-  fulfillmentType: "pickup" | "delivery";
+  fulfillmentType: "pickup" | "delivery" | "in_shop";
   createdAt: string;
 }
 

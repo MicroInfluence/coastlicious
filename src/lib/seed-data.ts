@@ -221,7 +221,7 @@ export const SEED_STORE_SETTINGS: StoreSettings = {
   bank_account_number: "5371181038",
   bank_account_name: "Muhammad Jamiu Habibullah",
   delivery_fee_ngn: 1000,
-  pickup_address: "Pickup details shared upon confirmation via WhatsApp (08142589822)",
+  pickup_address: "COAST Counter (Pickup & In-Shop)",
   opening_hours: "Daily · 4:00 PM - 10:00 PM",
 };
 
