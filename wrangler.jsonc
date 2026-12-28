@@ -19,8 +19,8 @@
   "d1_databases": [
     {
       "binding": "DB",
-      "database_name": "coast-db",
-      "database_id": "61fa300c-ac0f-419c-8fc3-2d20873b0cab"
+      "database_name": "coastlicious",
+      "database_id": "561ea5ca-1b60-4a92-af31-d48f8b7e82ca"
     }
   ],
   "observability": {
