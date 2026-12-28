@@ -273,13 +273,15 @@ export function CheckoutClient({
           </div>
 
           <label className="block space-y-1 text-sm">
-            <span className="font-medium text-[#4D3423]">Email (optional)</span>
+            <span className="font-medium text-[#4D3423]">
+              Email (optional, for order confirmation &amp; updates)
+            </span>
             <input
               type="email"
               maxLength={254}
               value={customerEmail}
               onChange={(e) => setCustomerEmail(e.target.value)}
-              placeholder="Optional"
+              placeholder="you@example.com"
               className="w-full rounded-xl border border-[#DFD3C0] bg-[#FAF7F2] px-4 py-2.5 text-sm text-[#4D3423] focus:border-[#5C1E2B] focus:outline-none"
             />
           </label>

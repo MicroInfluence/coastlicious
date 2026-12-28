@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { getCloudflareEnv } from "@/lib/cloudflare";
 import { getStoreSettings } from "@/lib/data";
-import { sendNewOrderAlert } from "@/lib/email";
+import { sendCustomerOrderPlacedEmail, sendNewOrderAlert } from "@/lib/email";
 import { calculatePromoDiscount, normalizePromoCode } from "@/lib/promo";
 import { checkRateLimit, getClientIp } from "@/lib/rate-limit";
 import {
@@ -278,21 +278,49 @@ export async function POST(request: Request) {
       .run();
   }
 
-  await sendNewOrderAlert({
-    trackingCode,
-    customerName,
-    customerPhone,
-    fulfillmentType: data.fulfillmentType,
-    deliveryAddress,
-    kitchenNote,
-    items: resolvedLines,
-    subtotalNgn,
-    discountNgn,
-    promoCode: appliedPromoCode,
-    deliveryFeeNgn,
-    totalNgn,
-    fallbackAlertEmail: settings.business_email,
-  });
+  const emailTasks: Promise<void>[] = [
+    sendNewOrderAlert({
+      trackingCode,
+      customerName,
+      customerPhone,
+      fulfillmentType: data.fulfillmentType,
+      deliveryAddress,
+      kitchenNote,
+      items: resolvedLines,
+      subtotalNgn,
+      discountNgn,
+      promoCode: appliedPromoCode,
+      deliveryFeeNgn,
+      totalNgn,
+      fallbackAlertEmail: settings.business_email,
+    }),
+  ];
+
+  if (customerEmail) {
+    emailTasks.push(
+      sendCustomerOrderPlacedEmail({
+        to: customerEmail,
+        trackingCode,
+        customerName,
+        fulfillmentType: data.fulfillmentType,
+        deliveryAddress,
+        items: resolvedLines,
+        subtotalNgn,
+        discountNgn,
+        promoCode: appliedPromoCode,
+        deliveryFeeNgn,
+        totalNgn,
+        bankName: settings.bank_name,
+        bankAccountNumber: settings.bank_account_number,
+        bankAccountName: settings.bank_account_name,
+        pickupAddress: settings.pickup_address,
+        mapsUrl: settings.maps_url,
+        replyTo: settings.business_email,
+      })
+    );
+  }
+
+  await Promise.all(emailTasks);
 
   return NextResponse.json(
     {

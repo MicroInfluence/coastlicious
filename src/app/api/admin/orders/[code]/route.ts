@@ -3,7 +3,11 @@ import { z } from "zod";
 import { requireAdmin } from "@/lib/auth";
 import { getCloudflareEnv } from "@/lib/cloudflare";
 import { verifySameOrigin } from "@/lib/csrf";
-import { getOrderByTrackingCode } from "@/lib/data";
+import { getOrderByTrackingCode, getStoreSettings } from "@/lib/data";
+import {
+  CustomerStatusEmailType,
+  sendCustomerOrderStatusEmail,
+} from "@/lib/email";
 import { cleanMultilineText, TRACKING_CODE_RE } from "@/lib/sanitize";
 
 const UpdateOrderSchema = z.object({
@@ -75,5 +79,32 @@ export async function PATCH(
     .run();
 
   const updated = await getOrderByTrackingCode(normalizedCode);
+
+  const notifyStatuses: ReadonlyArray<CustomerStatusEmailType> = [
+    "confirmed",
+    "out_for_delivery",
+    "ready",
+    "payment_declined",
+  ];
+  if (
+    existing.status !== parsed.data.status &&
+    existing.customer_email &&
+    notifyStatuses.includes(parsed.data.status as CustomerStatusEmailType)
+  ) {
+    const settings = await getStoreSettings();
+    await sendCustomerOrderStatusEmail({
+      to: existing.customer_email,
+      trackingCode: normalizedCode,
+      customerName: existing.customer_name,
+      fulfillmentType: existing.fulfillment_type,
+      status: parsed.data.status as CustomerStatusEmailType,
+      totalNgn: existing.total_ngn,
+      reviewNote,
+      pickupAddress: settings.pickup_address,
+      mapsUrl: settings.maps_url,
+      replyTo: settings.business_email,
+    });
+  }
+
   return NextResponse.json({ order: updated });
 }
